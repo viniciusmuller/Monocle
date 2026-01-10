@@ -116,8 +116,8 @@ namespace Monocle.Services
             var vehicles = VehicleManager.vehicles;
             var vehicleModels = vehicles.Select(v =>
             {
-                var asset = Assets.find(EAssetType.VEHICLE, v.id);
-                var name = asset?.FriendlyName ?? $"Unknown Vehicle ({v.id})";
+                // Use vehicle.asset directly instead of searching for it
+                var name = v.asset?.FriendlyName ?? v.asset?.vehicleName ?? $"Unknown Vehicle ({v.id})";
                 return new VehicleModel(v, name);
             });
             return vehicleModels.ToList();

@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import * as L from 'leaflet';
 import { interval, tap } from 'rxjs';
-import { VehicleType } from '../types/enums';
+import { ItemRarity, VehicleType } from '../types/enums';
 import { Base, BaseType, Item, Player, PlayerId, Position, ServerInfo, Vehicle } from '../types/models';
 
 @Component({
@@ -25,7 +25,7 @@ export class MapComponent implements AfterViewInit, OnChanges {
   private baseMarkers: L.Marker[];
   private meter?: number;
 
-  constructor() { 
+  constructor() {
     this.playerMarkers = [];
     this.vehicleMarkers = [];
     this.baseMarkers = [];
@@ -62,7 +62,7 @@ export class MapComponent implements AfterViewInit, OnChanges {
 
   private initMap(): void {
     this.map = L.map('map', {
-      center: [ 0, 0 ],
+      center: [0, 0],
       zoom: 1,
       minZoom: -1,
       maxZoom: 4,
@@ -75,8 +75,18 @@ export class MapComponent implements AfterViewInit, OnChanges {
       return 0;
     }
 
+    // Map rarity to numeric values since ItemRarity is now a string enum
+    const rarityValues: { [key: string]: number } = {
+      [ItemRarity.Common]: 0,
+      [ItemRarity.Uncommon]: 1,
+      [ItemRarity.Rare]: 2,
+      [ItemRarity.Epic]: 3,
+      [ItemRarity.Legendary]: 4,
+      [ItemRarity.Mythical]: 5
+    };
+
     let sum = items.reduce((acc, item) => {
-      return item.rarity + acc
+      return (rarityValues[item.rarity] ?? 0) + acc;
     }, 0);
 
     return sum / items.length;
@@ -156,11 +166,11 @@ export class MapComponent implements AfterViewInit, OnChanges {
     const playerIcon = L.icon({
       // TODO: Create helper function to create icons
       iconUrl: `assets/img/${iconAsset}`,
-      iconSize:     [24, 24], // size of the icon
-      shadowSize:   [0, 0], // size of the shadow
-      iconAnchor:   [12, 12], // point of the icon which will correspond to marker's location
+      iconSize: [24, 24], // size of the icon
+      shadowSize: [0, 0], // size of the shadow
+      iconAnchor: [12, 12], // point of the icon which will correspond to marker's location
       shadowAnchor: [0, 0],  // the same for the shadow
-      popupAnchor:  [-3, -76] // point from which the popup should open relative to the iconAnchor
+      popupAnchor: [-3, -76] // point from which the popup should open relative to the iconAnchor
     });
 
     let marker = this.createMarker(player.position, playerIcon);
@@ -173,11 +183,11 @@ export class MapComponent implements AfterViewInit, OnChanges {
 
     const baseIcon = L.icon({
       iconUrl: `assets/img/${baseImage}`,
-      iconSize:     [24, 24], // size of the icon
-      shadowSize:   [0, 0], // size of the shadow
-      iconAnchor:   [12, 12], // point of the icon which will correspond to marker's location
+      iconSize: [24, 24], // size of the icon
+      shadowSize: [0, 0], // size of the shadow
+      iconAnchor: [12, 12], // point of the icon which will correspond to marker's location
       shadowAnchor: [0, 0],  // the same for the shadow
-      popupAnchor:  [-3, -76] // point from which the popup should open relative to the iconAnchor
+      popupAnchor: [-3, -76] // point from which the popup should open relative to the iconAnchor
     });
 
     let marker = this.createMarker(base.position, baseIcon);
@@ -206,11 +216,11 @@ export class MapComponent implements AfterViewInit, OnChanges {
     const vehicleIcon = L.icon({
       // TODO: Handle different vehicles
       iconUrl: `assets/img/${data.sprite}`,
-      iconSize:     [data.iconSize, data.iconSize], // size of the icon
-      shadowSize:   [0, 0], // size of the shadow
-      iconAnchor:   [data.iconSize / 2, data.iconSize / 2], // point of the icon which will correspond to marker's location
+      iconSize: [data.iconSize, data.iconSize], // size of the icon
+      shadowSize: [0, 0], // size of the shadow
+      iconAnchor: [data.iconSize / 2, data.iconSize / 2], // point of the icon which will correspond to marker's location
       shadowAnchor: [0, 0],  // the same for the shadow
-      popupAnchor:  [-3, -76] // point from which the popup should open relative to the iconAnchor
+      popupAnchor: [-3, -76] // point from which the popup should open relative to the iconAnchor
     });
 
     let marker = this.createMarker(vehicle.position, vehicleIcon);
@@ -221,25 +231,28 @@ export class MapComponent implements AfterViewInit, OnChanges {
   getVehicleIconData(type: VehicleType): MapEntityData {
     switch (type) {
       case VehicleType.Car:
-        return {iconSize: 24, sprite: 'car.png'};
+        return { iconSize: 24, sprite: 'car.png' };
       case VehicleType.Boat:
-        return {iconSize: 24, sprite: 'boat.png'};
+        return { iconSize: 24, sprite: 'boat.png' };
       case VehicleType.Helicopter:
-        return {iconSize: 24, sprite: 'helicopter.png'};
+        return { iconSize: 24, sprite: 'helicopter.png' };
       case VehicleType.Blimp:
-        return {iconSize: 24, sprite: 'blimp.png'};
+        return { iconSize: 24, sprite: 'blimp.png' };
       case VehicleType.Plane:
-        return {iconSize: 24, sprite: 'plane.png'};
+        return { iconSize: 24, sprite: 'plane.png' };
       case VehicleType.Train:
-        return {iconSize: 24, sprite: 'train.png'};
+        return { iconSize: 24, sprite: 'train.png' };
+      default:
+        // Fallback for undefined or unknown vehicle types
+        return { iconSize: 24, sprite: 'car.png' };
     }
   }
 
   createMarker(position: Position, icon: L.Icon): L.Marker {
     let [x, y] = this.positionToMapPosition(position);
-    return L.marker([x, y], {icon: icon}); // Coordinates are inverted in leaflet's simple CRS 
+    return L.marker([x, y], { icon: icon }); // Coordinates are inverted in leaflet's simple CRS 
   }
-  
+
   positionToMapPosition(position: Position): [number, number] {
     let x: number, y: number;
 
