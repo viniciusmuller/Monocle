@@ -10,12 +10,12 @@ import { MatDialog } from '@angular/material/dialog';
 import * as uuid from 'uuid';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { MatSnackBar, _SnackBarContainer } from '@angular/material/snack-bar';
+import { BroadcastDialogComponent } from '../components/broadcast-dialog/broadcast-dialog.component';
 
 @Component({
   selector: 'app-server-dashboard',
   templateUrl: './server-dashboard.component.html',
-  styleUrls: ['./server-dashboard.component.scss'],
-  providers: [WebsocketService]
+  styleUrls: ['./server-dashboard.component.scss']
 })
 export class ServerDashboardComponent implements OnInit {
   loggedIn: boolean = false;
@@ -41,10 +41,10 @@ export class ServerDashboardComponent implements OnInit {
     }, 500);
   }
 
-  constructor(private websocketService: WebsocketService, 
-              private screenshotDialog: MatDialog,
-              private confirmDialog: MatDialog,
-              private snackBar: MatSnackBar) {
+  constructor(private websocketService: WebsocketService,
+    private screenshotDialog: MatDialog,
+    private confirmDialog: MatDialog,
+    private snackBar: MatSnackBar) {
     this.chatLog = [];
     this.eventLog = [];
     this.bases = [];
@@ -149,6 +149,13 @@ export class ServerDashboardComponent implements OnInit {
     }
   }
 
+  openBroadcastDialog() {
+    this.screenshotDialog.open(BroadcastDialogComponent, {
+      width: '400px',
+      data: { players: this.players }
+    });
+  }
+
   async destroyVehicle(vehicle: Vehicle) {
     let confirmation = this.dialogConfirm('Destroy Vehicle', `Are you sure you want to destroy ${vehicle.name}?`, true);
     if (await confirmation) {
@@ -164,15 +171,15 @@ export class ServerDashboardComponent implements OnInit {
   }
 
   async dialogConfirm(title: string, message: string, isDangerous: boolean): Promise<boolean> {
-      let dialogRef = this.confirmDialog.open(ConfirmDialogComponent, {
-        data: { 
-          title,
-          message,
-          isDangerous
-        }
-      });
+    let dialogRef = this.confirmDialog.open(ConfirmDialogComponent, {
+      data: {
+        title,
+        message,
+        isDangerous
+      }
+    });
 
-      return await lastValueFrom<boolean>(dialogRef.afterClosed());
+    return await lastValueFrom<boolean>(dialogRef.afterClosed());
   }
 
   bindRequests() {
@@ -252,7 +259,7 @@ export class ServerDashboardComponent implements OnInit {
         base.barricades = [];
         base.structures = [];
         base.groupId = barricade.groupId;
-      } 
+      }
 
       base.barricades.push(barricade);
     }
@@ -266,7 +273,7 @@ export class ServerDashboardComponent implements OnInit {
         base.structures = [];
         base.barricades = [];
         base.groupId = structure.groupId;
-      } 
+      }
 
       base.structures.push(structure);
     }
@@ -281,7 +288,7 @@ export class ServerDashboardComponent implements OnInit {
       let basesBounds: Map<Bounds, Base> = new Map();
 
       for (let structure of base.structures) {
-        const point = {x: structure.position.z, y: structure.position.x };
+        const point = { x: structure.position.z, y: structure.position.x };
 
         let isWithinKnownBounds = false;
         let currentBound: Bounds;
@@ -305,7 +312,7 @@ export class ServerDashboardComponent implements OnInit {
           let base: Base = {
             position: {
               x: (bound.topRightY + bound.bottomLeftY) / 2,
-              z: (bound.topRightX + bound.bottomLeftX) / 2, 
+              z: (bound.topRightX + bound.bottomLeftX) / 2,
               y: structure.position.y
             },
             structures: [structure],
@@ -322,7 +329,7 @@ export class ServerDashboardComponent implements OnInit {
       }
 
       for (let barricade of base.barricades) {
-        const point = {x: barricade.position.z, y: barricade.position.x };
+        const point = { x: barricade.position.z, y: barricade.position.x };
 
         let isWithinKnownBounds = false;
         let currentBound: Bounds;
@@ -336,7 +343,7 @@ export class ServerDashboardComponent implements OnInit {
         if (isWithinKnownBounds) {
           let base = basesBounds.get(currentBound!);
           base?.barricades.push(barricade);
-        } 
+        }
       }
 
       resultingBases.set(base.groupId!, basesBounds.values());
@@ -346,8 +353,8 @@ export class ServerDashboardComponent implements OnInit {
   }
 
   withinBounds(point: Point, bounds: Bounds) {
-    return (point.x > bounds.bottomLeftX && point.x < bounds.topRightX && 
-            point.y > bounds.bottomLeftY && point.y < bounds.topRightY);
+    return (point.x > bounds.bottomLeftX && point.x < bounds.topRightX &&
+      point.y > bounds.bottomLeftY && point.y < bounds.topRightY);
   }
 
   buildEvent(time: Date, message: string): MonocleEvent {
@@ -363,7 +370,9 @@ export class ServerDashboardComponent implements OnInit {
   }
 
   playerSelected(id: PlayerId) {
+    console.log('Player selected:', id);
     this.selectedEntity = { type: SelectedEntityType.Player, id }
+    console.log('Selected entity:', this.selectedEntity);
   }
 
   getSelectedPlayer(): Player | undefined {

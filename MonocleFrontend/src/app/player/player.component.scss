@@ -1,8 +1,85 @@
-#moderation-buttons {
-    padding-top: 1rem;
-    width: 100%;
+.player-stats {
+    margin: var(--spacing-md) 0;
 }
 
-#moderation-buttons > * {
-    margin-right: 1rem;
+.player-actions {
+    margin: 16px 0;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    .action-section {
+        margin-bottom: 16px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .action-buttons-horizontal {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+
+            button {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+
+                mat-icon {
+                    font-size: 18px;
+                    width: 18px;
+                    height: 18px;
+                }
+            }
+        }
+    }
+}
+
+#moderation-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+
+    button {
+        flex: 1;
+    }
+}
+
+#game-actions {
+    margin-top: 20px;
+
+    h3 {
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+        color: var(--color-text-secondary);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+
+        button {
+            flex: 1;
+            min-width: 100px;
+        }
+    }
+}
+
+::ng-deep {
+    .mat-expansion-panel {
+        margin-top: var(--spacing-md) !important;
+    }
 }

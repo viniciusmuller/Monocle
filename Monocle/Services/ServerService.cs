@@ -32,7 +32,12 @@ namespace Monocle.Services
 
             SerializationSettings = new JsonSerializerSettings
             {
-                ContractResolver = new CamelCasePropertyNamesContractResolver()
+                ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                Converters = new List<JsonConverter>
+                {
+                    // StringEnumConverter without naming strategy - uses original enum names
+                    new Newtonsoft.Json.Converters.StringEnumConverter()
+                }
             };
         }
 
@@ -142,7 +147,7 @@ namespace Monocle.Services
             }
             else
             {
-                var loginPayload = JsonConvert.DeserializeObject<LoginRequest>(payload);
+                var loginPayload = JsonConvert.DeserializeObject<LoginRequest>(payload, SerializationSettings);
                 var user = Authenticate(loginPayload);
                 if (user != null)
                 {
@@ -220,6 +225,123 @@ namespace Monocle.Services
                     var gameMapEncoded = Convert.ToBase64String(gameMap);
                     BuildMessageAndSend(socket, ServerMessageType.GameMap, gameMapEncoded);
                     return;
+                case RequestType.AllItems:
+                    var allItems = UnturnedService.GetAllItemAssets();
+                    BuildMessageAndSend(socket, ServerMessageType.AllItems, allItems);
+                    return;
+                case RequestType.AllVehicles:
+                    var allVehicles = UnturnedService.GetAllVehicleAssets();
+                    BuildMessageAndSend(socket, ServerMessageType.AllVehicles, allVehicles);
+                    return;
+                case RequestType.GivePlayerItem:
+                    var giveItemReq = DeserializeRequest<GivePlayerItemRequest>(payload);
+                    if (giveItemReq?.Data != null && giveItemReq.Data.PlayerId != null)
+                    {
+                        UnturnedService.GivePlayerItem(
+                            giveItemReq.Data.PlayerId,
+                            giveItemReq.Data.ItemId,
+                            giveItemReq.Data.Amount
+                        );
+                    }
+                    return;
+                case RequestType.SetServerTime:
+                    var timeReq = DeserializeRequest<SetServerTimeRequest>(payload);
+                    if (timeReq?.Data != null)
+                    {
+                        UnturnedService.SetServerTime(timeReq.Data.Time);
+                    }
+                    return;
+                case RequestType.TeleportPlayer:
+                    var tpReq = DeserializeRequest<TeleportPlayerRequest>(payload);
+                    if (tpReq?.Data != null && tpReq.Data.PlayerId != null)
+                    {
+                        UnturnedService.TeleportPlayer(
+                            tpReq.Data.PlayerId,
+                            tpReq.Data.X,
+                            tpReq.Data.Y,
+                            tpReq.Data.Z,
+                            tpReq.Data.TargetPlayerId
+                        );
+                    }
+                    return;
+                case RequestType.BroadcastMessage:
+                    var msgReq = DeserializeRequest<BroadcastMessageRequest>(payload);
+                    if (msgReq?.Data != null && msgReq.Data.Message != null)
+                    {
+                        UnturnedService.BroadcastMessage(msgReq.Data.Message, msgReq.Data.TargetPlayerId);
+                    }
+                    return;
+                case RequestType.HealPlayer:
+                    var healReq = DeserializeRequest<HealPlayerRequest>(payload);
+                    if (healReq?.Data != null && healReq.Data.PlayerId != null)
+                    {
+                        UnturnedService.HealPlayer(
+                            healReq.Data.PlayerId,
+                            healReq.Data.Health,
+                            healReq.Data.Food,
+                            healReq.Data.Water,
+                            healReq.Data.Stamina
+                        );
+                    }
+                    return;
+                case RequestType.MaximizeSkills:
+                    var maxSkillsReq = DeserializeRequest<MaximizeSkillsRequest>(payload);
+                    if (maxSkillsReq?.Data != null)
+                    {
+                        UnturnedService.MaximizeSkills(maxSkillsReq.Data.PlayerId ?? "");
+                    }
+                    return;
+
+                case RequestType.SpawnVehicle:
+                    var spawnVehicleReq = DeserializeRequest<SpawnVehicleRequest>(payload);
+                    if (spawnVehicleReq?.Data != null && spawnVehicleReq.Data.PlayerId != null)
+                    {
+                        UnturnedService.SpawnVehicle(spawnVehicleReq.Data.PlayerId, spawnVehicleReq.Data.VehicleId);
+                    }
+                    return;
+
+                case RequestType.KickPlayer:
+                    var kickReq = DeserializeRequest<KickPlayerRequest>(payload);
+                    if (kickReq?.Data != null)
+                    {
+                        UnturnedService.KickPlayer(
+                            kickReq.Data.PlayerId ?? "",
+                            kickReq.Data.Reason ?? "Kicked by admin"
+                        );
+                    }
+                    return;
+                case RequestType.BanPlayer:
+                    var banReq = DeserializeRequest<BanPlayerRequest>(payload);
+                    if (banReq?.Data != null)
+                    {
+                        UnturnedService.BanPlayer(
+                            banReq.Data.PlayerId ?? "",
+                            banReq.Data.Reason ?? "Banned by admin",
+                            banReq.Data.Duration
+                        );
+                    }
+                    return;
+                case RequestType.DestroyVehicle:
+                    var destroyVehicleReq = DeserializeRequest<DestroyVehicleRequest>(payload);
+                    if (destroyVehicleReq?.Data != null)
+                    {
+                        UnturnedService.DestroyVehicle(destroyVehicleReq.Data.InstanceId);
+                    }
+                    return;
+                case RequestType.DestroyItem:
+                    var destroyItemReq = DeserializeRequest<DestroyItemRequest>(payload);
+                    if (destroyItemReq?.Data != null)
+                    {
+                        UnturnedService.DestroyBarricadeOrStructure(destroyItemReq.Data.InstanceId);
+                    }
+                    return;
+                case RequestType.ClearPlayerInventory:
+                    var clearInvReq = DeserializeRequest<ClearPlayerInventoryRequest>(payload);
+                    if (clearInvReq?.Data != null)
+                    {
+                        UnturnedService.ClearPlayerInventory(clearInvReq.Data.PlayerId ?? "");
+                    }
+                    return;
                 case RequestType.Unknown:
                     BuildMessageAndSend(socket, ServerMessageType.InvalidRequestType, "The request type was not provided or invalid");
                     return;
@@ -228,8 +350,8 @@ namespace Monocle.Services
             }
         }
 
-        private BaseRequest<T>? DeserializeRequest<T>(string payload) 
-            => JsonConvert.DeserializeObject<BaseRequest<T>>(payload);
+        private BaseRequest<T>? DeserializeRequest<T>(string payload)
+            => JsonConvert.DeserializeObject<BaseRequest<T>>(payload, SerializationSettings);
 
         private void BuildMessageAndSend<T>(IWebSocketConnection socket, ServerMessageType type, T data)
         {

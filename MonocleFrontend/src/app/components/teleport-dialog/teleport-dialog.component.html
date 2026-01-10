@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>Teleport {{data.player.name}}</h2>
+<mat-dialog-content class="teleport-dialog-content">
+    <div class="mode-selector">
+        <mat-radio-group [(ngModel)]="mode">
+            <mat-radio-button value="map">Click on Map</mat-radio-button>
+            <mat-radio-button value="player">To Player</mat-radio-button>
+        </mat-radio-group>
+    </div>
+
+    <div *ngIf="mode === 'map'" class="map-container">
+        <p>Click on the map to select teleport location</p>
+        <p class="hint"><strong>Blue marker:</strong> Your current position | <strong>Red marker:</strong> Selected destination</p>
+        <div class="map-wrapper">
+            <img *ngIf="data.gameMap"
+                 [src]="'data:image/png;base64,' + data.gameMap"
+                 (click)="onMapClick($event)"
+                 class="game-map"
+                 alt="Game Map">
+            <!-- Player's current position (blue) -->
+            <div *ngIf="playerCurrentPosition" class="map-marker current-position"
+                 [style.left.%]="playerCurrentPosition.x"
+                 [style.top.%]="playerCurrentPosition.y"
+                 title="Your current position"></div>
+            <!-- Selected teleport position (red) -->
+            <div *ngIf="mapClickPosition" class="map-marker selected-position"
+                 [style.left.%]="mapClickPosition.x"
+                 [style.top.%]="mapClickPosition.y"
+                 title="Teleport destination"></div>
+        </div>
+        <div class="coords-display">
+            <span><strong>X:</strong> {{x.toFixed(1)}}</span>
+            <span><strong>Y:</strong> {{y.toFixed(1)}}</span>
+            <span><strong>Z:</strong> {{z.toFixed(1)}}</span>
+        </div>
+        <div class="debug-info">
+            <small>Map Size: {{data.serverInfo?.worldSize || 'Unknown'}}</small>
+        </div>
+    </div>
+
+    <div *ngIf="mode === 'player'" class="player-container">
+        <mat-form-field appearance="fill">
+            <mat-label>Select Target Player</mat-label>
+            <mat-select [(ngModel)]="targetPlayerId">
+                <mat-option *ngFor="let p of data.players" [value]="p.id" [disabled]="p.id === data.player.id">
+                    {{p.name}}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+    </div>
+
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-raised-button color="primary" (click)="teleport()">Teleport</button>
+</mat-dialog-actions>

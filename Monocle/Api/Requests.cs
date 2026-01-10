@@ -1,5 +1,4 @@
 ﻿using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +18,20 @@ namespace Monocle.Api
         ServerInfo,
         PlayerScreenshot,
         GameMap,
+        KickPlayer,
+        BanPlayer,
+        DestroyVehicle,
+        DestroyItem,
+        GivePlayerItem,
+        SetServerTime,
+        TeleportPlayer,
+        BroadcastMessage,
+        HealPlayer,
+        AllItems,
+        MaximizeSkills,
+        SpawnVehicle,
+        ClearPlayerInventory,
+        AllVehicles,
     }
 
     internal class LoginRequest
@@ -30,6 +43,81 @@ namespace Monocle.Api
     internal class PlayerScreenshotRequest
     {
         public string? UserId { get; set; }
+    }
+
+    internal class GivePlayerItemRequest
+    {
+        public string? PlayerId { get; set; }
+        public ushort ItemId { get; set; }
+        public byte Amount { get; set; }
+    }
+
+    internal class SetServerTimeRequest
+    {
+        public uint Time { get; set; } // 0-1440 (minutes in 24h cycle)
+    }
+
+    internal class TeleportPlayerRequest
+    {
+        public string? PlayerId { get; set; }
+        public float? X { get; set; }
+        public float? Y { get; set; }
+        public float? Z { get; set; }
+        public string? TargetPlayerId { get; set; } // If teleporting to another player
+    }
+
+    internal class BroadcastMessageRequest
+    {
+        public string? Message { get; set; }
+        public string? TargetPlayerId { get; set; } // null = broadcast to all
+    }
+
+    internal class HealPlayerRequest
+    {
+        public string? PlayerId { get; set; }
+        public bool Health { get; set; }
+        public bool Food { get; set; }
+        public bool Water { get; set; }
+        public bool Stamina { get; set; }
+    }
+
+    internal class MaximizeSkillsRequest
+    {
+        public string? PlayerId { get; set; }
+    }
+
+    internal class SpawnVehicleRequest
+    {
+        public string? PlayerId { get; set; }
+        public ushort VehicleId { get; set; }
+    }
+
+    internal class KickPlayerRequest
+    {
+        public string? PlayerId { get; set; }
+        public string? Reason { get; set; }
+    }
+
+    internal class BanPlayerRequest
+    {
+        public string? PlayerId { get; set; }
+        public string? Reason { get; set; }
+        public uint Duration { get; set; } // Duration in seconds, 0 = permanent
+    }
+
+    internal class DestroyVehicleRequest
+    {
+        public uint InstanceId { get; set; }
+    }
+
+    internal class DestroyItemRequest
+    {
+        public uint InstanceId { get; set; }
+    }
+
+    internal class ClearPlayerInventoryRequest
+    {
+        public string? PlayerId { get; set; }
     }
 
     internal class BaseRequest<T>

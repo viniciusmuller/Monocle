@@ -75,7 +75,22 @@ namespace Monocle.Models
 
         public EquipmentModel(UnturnedPlayer player)
         {
-            // TODO: Handle unturned player (or figure out best way to get a SteamPlayer from an UnturnedPlayer)
+            // Get SteamPlayer from UnturnedPlayer's CSteamID
+            var steamPlayer = SDG.Unturned.PlayerTool.getSteamPlayer(player.CSteamID);
+            if (steamPlayer != null)
+            {
+                // Use existing constructor logic
+                var temp = new EquipmentModel(steamPlayer);
+                this.Hat = temp.Hat;
+                this.Vest = temp.Vest;
+                this.Backpack = temp.Backpack;
+                this.Pants = temp.Pants;
+                this.Shirt = temp.Shirt;
+                this.Mask = temp.Mask;
+                this.Glasses = temp.Glasses;
+                this.Primary = temp.Primary;
+                this.Secondary = temp.Secondary;
+            }
         }
     }
 }

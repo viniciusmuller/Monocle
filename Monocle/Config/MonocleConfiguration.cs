@@ -10,9 +10,9 @@ namespace Monocle.Config
 {
     public class MonocleConfiguration : IRocketPluginConfiguration
     {
-        public string BindAddress { get; set; }
+        public string BindAddress { get; set; } = null!;
         public int ListenPort { get; set; }
-        public List<AuthorizedUser> AuthorizedUsers { get; set; }
+        public List<AuthorizedUser> AuthorizedUsers { get; set; } = null!;
         public int MaxFailedLoginAttempts { get; set; }
 
         public void LoadDefaults()

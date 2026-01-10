@@ -16,11 +16,11 @@ export class LoginComponentComponent implements OnInit {
 
   ngOnInit(): void {
     this.loginForm = this.formBuilder.group({
-      host: ['', [Validators.required]],
+      host: ['92.113.38.119', [Validators.required]],
       port: [55554, [Validators.required]],
-      username: ['', [Validators.required]],
-      password: ['', [Validators.required]],
-      ssl: true,
+      username: ['codando', [Validators.required]],
+      password: ['Senha!01', [Validators.required]],
+      ssl: false,
     })
   }
 

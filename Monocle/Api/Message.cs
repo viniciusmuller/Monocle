@@ -19,6 +19,8 @@ namespace Monocle.Api
         ServerInfo,
         PlayerScreenshot,
         GameMap,
+        AllItems,
+        AllVehicles,
 
         // Events
         OnPlayerDeath,

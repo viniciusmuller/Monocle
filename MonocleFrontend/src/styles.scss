@@ -1,26 +1,20 @@
-
 // Custom Theming for Angular Material
 // For more information: https://material.angular.io/guide/theming
 @use '@angular/material' as mat;
-// Plus imports for other components in your app.
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 // Include the common styles for Angular Material. We include this here so that you only
 // have to load a single css file for Angular Material in your app.
 // Be sure that you only ever include this mixin once!
 @include mat.core();
 
-// Define the palettes for your theme using the Material Design palettes available in palette.scss
-// (imported above). For each palette, you can optionally specify a default, lighter, and darker
-// hue. Available color palettes: https://material.io/design/color/
-$MonocleFrontend-primary: mat.define-palette(mat.$indigo-palette);
-$MonocleFrontend-accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
+// Define a dark theme with custom colors
+$MonocleFrontend-primary: mat.define-palette(mat.$purple-palette, 400);
+$MonocleFrontend-accent: mat.define-palette(mat.$cyan-palette, 400);
+$MonocleFrontend-warn: mat.define-palette(mat.$red-palette, 400);
 
-// The warn palette is optional (defaults to red).
-$MonocleFrontend-warn: mat.define-palette(mat.$red-palette);
-
-// Create the theme object. A theme consists of configurations for individual
-// theming systems such as "color" or "typography".
-$MonocleFrontend-theme: mat.define-light-theme((
+// Create the dark theme
+$MonocleFrontend-theme: mat.define-dark-theme((
   color: (
     primary: $MonocleFrontend-primary,
     accent: $MonocleFrontend-accent,
@@ -29,10 +23,335 @@ $MonocleFrontend-theme: mat.define-light-theme((
 ));
 
 // Include theme styles for core and each component used in your app.
-// Alternatively, you can import and @include the theme mixins for each component
-// that you are using.
 @include mat.all-component-themes($MonocleFrontend-theme);
 
-/* You can add global styles to this file, and also import other style files */
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+/* ========================================
+   CUSTOM DESIGN SYSTEM
+   ======================================== */
+
+:root {
+  // Color Palette
+  --color-bg-primary: #0f0f1e;
+  --color-bg-secondary: #1a1a2e;
+  --color-bg-tertiary: #16213e;
+  --color-surface: rgba(30, 30, 50, 0.7);
+  --color-surface-elevated: rgba(40, 40, 70, 0.8);
+  
+  --color-primary: #9d4edd;
+  --color-primary-light: #c77dff;
+  --color-primary-dark: #7b2cbf;
+  
+  --color-accent: #00d9ff;
+  --color-accent-light: #5ee6ff;
+  --color-accent-dark: #00a8cc;
+  
+  --color-success: #39ff14;
+  --color-warning: #ffd60a;
+  --color-danger: #ff006e;
+  --color-info: #4cc9f0;
+  
+  --color-text-primary: #f0f0f5;
+  --color-text-secondary: #b0b0c5;
+  --color-text-muted: #7070a0;
+  
+  --color-border: rgba(150, 150, 200, 0.2);
+  --color-border-bright: rgba(157, 78, 221, 0.4);
+  
+  // Spacing
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 0.75rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  
+  // Border Radius
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  
+  // Shadows
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 20px rgba(157, 78, 221, 0.3);
+  
+  // Transitions
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 350ms ease;
+}
+
+/* ========================================
+   GLOBAL STYLES
+   ======================================== */
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+  background-attachment: fixed;
+  color: var(--color-text-primary);
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ========================================
+   CUSTOM SCROLLBAR
+   ======================================== */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  border-radius: var(--radius-md);
+  transition: background var(--transition-normal);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--color-primary-light) 0%, var(--color-primary) 100%);
+}
+
+/* ========================================
+   MATERIAL CARD OVERRIDES
+   ======================================== */
+
+.mat-card, .mat-mdc-card {
+  background: var(--color-surface) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  transition: all var(--transition-normal) !important;
+  overflow: hidden;
+  
+  &:hover {
+    border-color: var(--color-border-bright) !important;
+    box-shadow: var(--shadow-lg), var(--shadow-glow) !important;
+    transform: translateY(-2px);
+  }
+}
+
+.mat-card-title, .mat-mdc-card-title {
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700 !important;
+  font-size: 1.5rem !important;
+  margin-bottom: var(--spacing-md) !important;
+  letter-spacing: -0.02em;
+}
+
+.mat-card-subtitle, .mat-mdc-card-subtitle {
+  color: var(--color-text-secondary) !important;
+  font-weight: 500 !important;
+  margin-bottom: var(--spacing-sm) !important;
+}
+
+.mat-card-content, .mat-mdc-card-content {
+  color: var(--color-text-primary) !important;
+}
+
+/* ========================================
+   MATERIAL BUTTON OVERRIDES
+   ======================================== */
+
+.mat-raised-button, .mat-mdc-raised-button {
+  border-radius: var(--radius-md) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all var(--transition-normal) !important;
+  box-shadow: var(--shadow-sm) !important;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md) !important;
+  }
+  
+  &.mat-primary, &.mat-mdc-button-base.mat-primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%) !important;
+  }
+  
+  &.mat-warn, &.mat-mdc-button-base.mat-warn {
+    background: linear-gradient(135deg, var(--color-danger) 0%, #c5004e 100%) !important;
+  }
+  
+  &.mat-accent, &.mat-mdc-button-base.mat-accent {
+    background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%) !important;
+  }
+}
+
+/* ========================================
+   MATERIAL LIST OVERRIDES
+   ======================================== */
+
+.mat-list, .mat-mdc-list, .mat-action-list, .mat-mdc-action-list {
+  padding: 0 !important;
+}
+
+.mat-list-item, .mat-mdc-list-item {
+  color: var(--color-text-primary) !important;
+  border-bottom: 1px solid var(--color-border);
+  transition: all var(--transition-fast) !important;
+  
+  &:hover {
+    background: var(--color-surface-elevated) !important;
+    border-left: 3px solid var(--color-primary);
+    padding-left: calc(16px - 3px) !important;
+  }
+}
+
+/* ========================================
+   MATERIAL EXPANSION PANEL OVERRIDES
+   ======================================== */
+
+.mat-expansion-panel, .mat-mdc-expansion-panel {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  margin-bottom: var(--spacing-sm) !important;
+  box-shadow: var(--shadow-sm) !important;
+  
+  &:hover {
+    border-color: var(--color-border-bright) !important;
+  }
+}
+
+.mat-expansion-panel-header, .mat-mdc-expansion-panel-header {
+  color: var(--color-text-primary) !important;
+  font-weight: 600 !important;
+}
+
+/* ========================================
+   MATERIAL PROGRESS SPINNER OVERRIDES
+   ======================================== */
+
+.mat-progress-spinner, .mat-mdc-progress-spinner {
+  circle {
+    stroke: url(#gradient) !important;
+  }
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+.text-gradient {
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  
+  &.badge-primary {
+    background: var(--color-primary);
+    color: white;
+  }
+  
+  &.badge-success {
+    background: var(--color-success);
+    color: var(--color-bg-primary);
+  }
+  
+  &.badge-warning {
+    background: var(--color-warning);
+    color: var(--color-bg-primary);
+  }
+  
+  &.badge-danger {
+    background: var(--color-danger);
+    color: white;
+  }
+  
+  &.badge-info {
+    background: var(--color-info);
+    color: var(--color-bg-primary);
+  }
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  background: var(--color-surface-elevated);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-primary);
+  margin-bottom: var(--spacing-sm);
+  transition: all var(--transition-fast);
+  
+  &:hover {
+    border-left-color: var(--color-accent);
+    transform: translateX(4px);
+  }
+  
+  .stat-label {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  
+  .stat-value {
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.fade-in {
+  animation: fadeIn var(--transition-normal) ease-out;
+}
+
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+

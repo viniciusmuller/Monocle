@@ -1,70 +1,63 @@
 <div *ngIf="loggedIn; else notLoggedIn">
     <div class="container-fluid">
-        <!-- TODO: Make these all columns the same height -->
-        <div class="row">
-            <div class="col-md">
-                <app-map 
-                    (onPlayerSelected)="playerSelected($event)" 
-                    (onVehicleSelected)="vehicleSelected($event)" 
-                    (onBaseSelected)="baseSelected($event)" 
-                    [serverInfo]="serverInfo" 
-                    [bases]="bases" 
-                    [vehicles]="vehicles" 
-                    [players]="players"
-                    [mapImageUrl]="gameMapUrl"
-                    >
+        <!-- Row 1: Map + Players List  -->
+        <div class="row row-main">
+            <div class="col-map">
+                <app-map (onPlayerSelected)="playerSelected($event)" (onVehicleSelected)="vehicleSelected($event)"
+                    (onBaseSelected)="baseSelected($event)" [serverInfo]="serverInfo" [bases]="bases"
+                    [vehicles]="vehicles" [players]="players" [mapImageUrl]="gameMapUrl">
                 </app-map>
             </div>
-            <div class="col-md">
+            <div class="col-sidebar">
+                <app-players-display (onPlayerSelected)="playerSelected($event)"
+                    [players]="players"></app-players-display>
+            </div>
+        </div>
+
+        <!-- Row 2: Server Details + Player/Vehicle/Base Info -->
+        <div class="row row-info">
+            <div class="col-server">
+                <div class="server-header-actions"
+                    style="margin-bottom: 10px; display: flex; justify-content: flex-end;">
+                    <button mat-raised-button color="accent" *ngIf="loggedIn" (click)="openBroadcastDialog()">
+                        <mat-icon>campaign</mat-icon> Broadcast Message
+                    </button>
+                </div>
+                <app-server-details [serverInfo]="serverInfo"
+                    [totalPlayers]="players?.length ?? 0"></app-server-details>
+            </div>
+            <div class="col-entity">
                 <ng-container *ngIf="selectedEntity; else noSelectedEntity">
                     <div [ngSwitch]="selectedEntity.type">
                         <div *ngSwitchCase="selectedEntityType.Player">
-                            <app-player
-                                (onWatchRequest)="watchPlayer($event)" 
-                                [userCanModerate]="userCanModerate()" 
-                                [player]="getSelectedPlayer()"
-                                (banRequested)="banPlayer($event)"
-                                (kickRequested)="kickPlayer($event)"
-                                (itemDestroyRequested)="destroyItem($event)"
-                                >
+                            <app-player (onWatchRequest)="watchPlayer($event)" [userCanModerate]="userCanModerate()"
+                                [player]="getSelectedPlayer()" [serverInfo]="serverInfo" [allPlayers]="players" (banRequested)="banPlayer($event)"
+                                (kickRequested)="kickPlayer($event)" (itemDestroyRequested)="destroyItem($event)">
                             </app-player>
                         </div>
                         <div *ngSwitchCase="selectedEntityType.Vehicle">
-                            <app-vehicle 
-                                [userCanModerate]="userCanModerate()"
-                                [vehicle]="getSelectedVehicle()"
-                                (onEmitDestroy)="destroyVehicle($event)"
-                            ></app-vehicle>
+                            <app-vehicle [userCanModerate]="userCanModerate()" [vehicle]="getSelectedVehicle()"
+                                (onEmitDestroy)="destroyVehicle($event)"></app-vehicle>
                         </div>
                         <div *ngSwitchCase="selectedEntityType.Base">
-                            <!-- TODO: Don't call getSelectedBase more than once -->
-                            <app-base 
-                                [base]="getSelectedBase()"
-                                [userCanModerate]="userCanModerate()" 
+                            <app-base [base]="getSelectedBase()" [userCanModerate]="userCanModerate()"
                                 [barricades]="getSelectedBase()?.barricades"
                                 [structures]="getSelectedBase()?.structures"
-                                (destroyItemRequested)="destroyItem($event)"
-                            ></app-base>
+                                (destroyItemRequested)="destroyItem($event)"></app-base>
                         </div>
                     </div>
                 </ng-container>
             </div>
-            <div class="col-md">
-                <app-server-details [serverInfo]="serverInfo" [totalPlayers]="players?.length ?? 0"></app-server-details>
-            </div>
         </div>
-        <div class="row">
-            <div class="col-md">
+
+        <!-- Row 3: Chat + Events -->
+        <div class="row row-activity">
+            <div class="col-chat">
                 <app-chat [messages]="chatLog"></app-chat>
             </div>
-            <div class="col-md">
+            <div class="col-events">
                 <app-event-log [events]="eventLog"></app-event-log>
             </div>
-            <div class="col-md">
-                <app-players-display (onPlayerSelected)="playerSelected($event)" [players]="players"></app-players-display>
-            </div>
-        </div>
-        <div class="row">
         </div>
     </div>
 </div>
@@ -79,6 +72,9 @@
 <ng-template #noSelectedEntity>
     <mat-card>
         <mat-card-title>No entity selected</mat-card-title>
-        <p>Click an icon in the map and start exploring</p>
+        <mat-card-content>
+            <p style="text-align: center; color: var(--color-text-secondary);">Click an icon in the map and start
+                exploring</p>
+        </mat-card-content>
     </mat-card>
 </ng-template>

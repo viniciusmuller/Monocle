@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>Broadcast Message</h2>
+<mat-dialog-content>
+    <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Message</mat-label>
+        <textarea matInput [(ngModel)]="message" rows="3"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Target</mat-label>
+        <mat-select [(ngModel)]="targetPlayerId">
+            <mat-option [value]="'all'">All Players (Global)</mat-option>
+            <mat-divider></mat-divider>
+            <mat-option *ngFor="let p of data.players" [value]="p.id">
+                {{p.name}} (Private)
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-raised-button color="accent" (click)="send()" [disabled]="!message">Send</button>
+</mat-dialog-actions>

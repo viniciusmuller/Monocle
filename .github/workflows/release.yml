@@ -1,0 +1,40 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Create Release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref_name }}
+          release_name: Release ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          body: |
+            ## Changes in this Release
+            
+            See the [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details.
+            
+            ### Installation
+            
+            **Backend (C# Plugin):**
+            1. Download `Monocle.dll` from the assets below
+            2. Place it in your Unturned server's `Rocket/Plugins` folder
+            3. Configure `Monocle.configuration.xml` in `Rocket/Plugins`
+            
+            **Frontend (Angular):**
+            1. Download `monocle-frontend.zip` from the assets below
+            2. Extract and serve using a web server
+            3. Connect to your server using the configured host and port

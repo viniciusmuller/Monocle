@@ -1,14 +1,85 @@
 <mat-card>
-    <mat-card-title>Player</mat-card-title>
+    <mat-card-title>Player Info</mat-card-title>
     <mat-card-content *ngIf="player; else noPlayer">
         <mat-card-subtitle>{{player.name}}</mat-card-subtitle>
-        <p>HP: {{player.health}}</p>
-        <p>Ping: {{player.ping}}</p>
-        <p>Position: ({{round(player.position.x)}}, {{round(player.position.y)}}, {{round(player.position.z)}})</p>
-        <p>Group Id: {{player.groupId}}</p>
-        <p>Rotation: {{round(player.rotation)}}°</p>
-        <p>Reputation: {{player.reputation}}</p>
-        
+
+        <!-- Action Buttons - Moved to top for better discoverability -->
+        <div class="player-actions">
+            <div class="action-section">
+                <span class="section-label">Game Actions</span>
+                <div class="action-buttons-horizontal">
+                    <button mat-raised-button color="accent" (click)="openTeleportDialog()">
+                        <mat-icon>location_on</mat-icon> Teleport
+                    </button>
+                    <button mat-raised-button color="accent" (click)="openGiftItemsDialog()">
+                        <mat-icon>card_giftcard</mat-icon> Gift Item
+                    </button>
+                    <button mat-raised-button color="accent" (click)="openSpawnVehicleDialog()">
+                        <mat-icon>directions_car</mat-icon> Spawn Vehicle
+                    </button>
+                    <button mat-raised-button color="accent" (click)="healPlayerFull()">
+                        <mat-icon>favorite</mat-icon> Full Heal
+                    </button>
+                    <button mat-raised-button color="accent" (click)="maximizeSkills()">
+                        <mat-icon>trending_up</mat-icon> Max Skills
+                    </button>
+                    <button mat-raised-button color="warn" (click)="clearInventory()">
+                        <mat-icon>delete_sweep</mat-icon> Clear Inventory
+                    </button>
+                </div>
+            </div>
+
+            <div class="action-section">
+                <span class="section-label">Moderation</span>
+                <div class="action-buttons-horizontal">
+                    <button mat-raised-button color="primary" (click)="emitWatchPlayer()">
+                        <mat-icon>screenshot</mat-icon> Screenshot
+                    </button>
+                    <button mat-raised-button color="warn" (click)="emitKickRequested()">
+                        <mat-icon>exit_to_app</mat-icon> Kick
+                    </button>
+                    <button mat-raised-button color="warn" (click)="emitBanRequested()">
+                        <mat-icon>block</mat-icon> Ban
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <mat-divider *ngIf="userCanModerate" style="margin: 16px 0;"></mat-divider>
+
+        <div class="player-stats">
+            <div class="stat-item">
+                <span class="stat-label">HP:</span>
+                <span class="stat-value">{{player.health}}</span>
+            </div>
+
+            <div class="stat-item">
+                <span class="stat-label">Ping:</span>
+                <span class="stat-value">{{player.ping}} ms</span>
+            </div>
+
+            <div class="stat-item">
+                <span class="stat-label">Position:</span>
+                <span class="stat-value">({{round(player.position.x)}}, {{round(player.position.y)}},
+                    {{round(player.position.z)}})</span>
+            </div>
+
+            <div class="stat-item">
+                <span class="stat-label">Group ID:</span>
+                <span class="stat-value">{{player.groupId}}</span>
+            </div>
+
+            <div class="stat-item">
+                <span class="stat-label">Rotation:</span>
+                <span class="stat-value">{{round(player.rotation)}}°</span>
+            </div>
+
+            <div class="stat-item">
+                <span class="stat-label">Reputation:</span>
+                <span class="stat-value">{{player.reputation}}</span>
+            </div>
+        </div>
+
         <mat-expansion-panel>
             <mat-expansion-panel-header>
                 <mat-panel-title>
@@ -20,12 +91,9 @@
                 </mat-panel-title>
             </mat-expansion-panel-header>
 
-            <app-player-inventory 
-                [items]="player.items"
-                [userCanModerate]="userCanModerate"
-                [canAddItems]="true"
+            <app-player-inventory [items]="player.items" [userCanModerate]="userCanModerate" [canAddItems]="true"
                 (onItemDestroy)="emitItemDestroyRequested($event)"
-            ></app-player-inventory>
+                (onAddItem)="openGiftItemsDialog()"></app-player-inventory>
         </mat-expansion-panel>
 
         <mat-expansion-panel>
@@ -41,17 +109,13 @@
             </mat-expansion-panel-header>
             <app-player-equipment [equipment]="player.equipment"></app-player-equipment>
         </mat-expansion-panel>
-
-        <div id="moderation-buttons">
-            <button mat-raised-button (click)="emitWatchPlayer()" color="primary">Screenshot</button>
-            <ng-container *ngIf="userCanModerate">
-                <button mat-raised-button color="warn" (click)="emitKickRequested()">Kick</button>
-                <button mat-raised-button color="warn" (click)="emitBanRequested()">Ban</button>
-            </ng-container>
-        </div>
     </mat-card-content>
 </mat-card>
 
 <ng-template #noPlayer>
-    <mat-card>No player is currently selected.</mat-card>
+    <mat-card>
+        <mat-card-content>
+            <p style="text-align: center; color: var(--color-text-secondary);">No player is currently selected.</p>
+        </mat-card-content>
+    </mat-card>
 </ng-template>

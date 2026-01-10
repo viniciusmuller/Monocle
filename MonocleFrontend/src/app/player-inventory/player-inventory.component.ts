@@ -12,6 +12,7 @@ export class PlayerInventoryComponent implements OnInit {
   @Input() userCanModerate?: boolean;
   @Input() canAddItems?: boolean;
   @Output() onItemDestroy = new EventEmitter<Item>();
+  @Output() onAddItem = new EventEmitter<void>();
 
   trackItem(_index: number, item: Item) {
     // TODO: Track by instance id
@@ -19,13 +20,13 @@ export class PlayerInventoryComponent implements OnInit {
       const wa = item.weaponAttachments;
       // Track changes in attachments, so the component gets re-rendered accordingly
       // TODO: Try to maintain the foldable open when re-rendering this
-      return item.id 
-             + wa.currentAmmo
-             + (wa.sight?.id ?? 0)
-             + (wa.tactical?.id ?? 0)
-             + (wa.grip?.id ?? 0)
-             + (wa.barrel?.id ?? 0)
-             + (wa.ammo?.id ?? 0)
+      return item.id
+        + wa.currentAmmo
+        + (wa.sight?.id ?? 0)
+        + (wa.tactical?.id ?? 0)
+        + (wa.grip?.id ?? 0)
+        + (wa.barrel?.id ?? 0)
+        + (wa.ammo?.id ?? 0)
     } else {
       return item.id;
     }

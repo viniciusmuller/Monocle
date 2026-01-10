@@ -1,17 +1,70 @@
 <mat-card>
     <ng-container *ngIf="serverInfo; else loading">
         <mat-card-title>{{serverInfo.serverName}}</mat-card-title>
-        <div class="players d-flex align-items-center flex-column">
-            <!-- TODO: Add background color to spinner -->
-            <mat-progress-spinner type="determinate" value="{{totalPlayers / serverInfo.maxPlayers * 100}}"></mat-progress-spinner>
-            <h2>{{ totalPlayers }} / {{serverInfo.maxPlayers }} players ({{serverInfo.playersInQueue}} in queue)</h2>
+        <div class="server-content">
+            <div class="players-section">
+                <mat-progress-spinner class="player-progress" mode="determinate"
+                    [value]="totalPlayers / serverInfo.maxPlayers * 100" diameter="120" strokeWidth="8">
+                </mat-progress-spinner>
+                <div class="player-count">
+                    <span class="current">{{ totalPlayers }}</span>
+                    <span class="separator">/</span>
+                    <span class="max">{{serverInfo.maxPlayers }}</span>
+                </div>
+                <div class="queue-info" *ngIf="serverInfo.playersInQueue > 0">
+                    <span class="badge badge-warning">{{serverInfo.playersInQueue}} in queue</span>
+                </div>
+            </div>
+
+            <div class="server-info">
+                <div class="info-item">
+                    <span class="info-label">Monocle Version</span>
+                    <span class="info-value">v{{serverInfo.monocleVersion}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Unturned Version</span>
+                    <span class="info-value">v{{serverInfo.unturnedVersion}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Map</span>
+                    <span class="info-value">{{serverInfo.mapName}}
+                        ({{serverInfo.worldSize}}x{{serverInfo.worldSize}})</span>
+                </div>
+                <div class="info-item time-display">
+                    <span class="info-label">Game Time</span>
+                    <span class="info-value">
+                        <mat-icon class="time-icon">{{getTimeIcon()}}</mat-icon>
+                        {{padTimeUnit(serverInfo.gameTime.hours)}}:{{padTimeUnit(serverInfo.gameTime.minutes)}}
+                    </span>
+                </div>
+
+                <div class="time-controls">
+                    <button mat-stroked-button (click)="setDawn()" matTooltip="Set time to Dawn (6:00)">
+                        <mat-icon>wb_twilight</mat-icon> Dawn
+                    </button>
+                    <button mat-stroked-button (click)="setNoon()" matTooltip="Set time to Noon (12:00)">
+                        <mat-icon>wb_sunny</mat-icon> Noon
+                    </button>
+                    <button mat-stroked-button (click)="setDusk()" matTooltip="Set time to Dusk (18:00)">
+                        <mat-icon>wb_twilight</mat-icon> Dusk
+                    </button>
+                    <button mat-stroked-button (click)="setMidnight()" matTooltip="Set time to Midnight (00:00)">
+                        <mat-icon>nightlight</mat-icon> Night
+                    </button>
+                    <div class="custom-time">
+                        <input type="time" [(ngModel)]="customTimeString" placeholder="HH:MM">
+                        <button mat-icon-button (click)="setCustomTime()" color="accent" matTooltip="Set custom time">
+                            <mat-icon>schedule</mat-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
-        <p>Connected to Monocle v{{serverInfo.monocleVersion}}, server running Unturned v{{serverInfo.unturnedVersion}}</p>
-        <p>Map {{serverInfo.mapName}}, {{serverInfo.worldSize}}x{{serverInfo.worldSize}}</p>
-        <p>Game time: {{padTimeUnit(serverInfo.gameTime.hours)}}:{{padTimeUnit(serverInfo.gameTime.minutes)}}</p>
     </ng-container>
 </mat-card>
 
 <ng-template #loading>
-    <mat-spinner></mat-spinner>
+    <div class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+    </div>
 </ng-template>

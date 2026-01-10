@@ -163,3 +163,22 @@ export interface MonocleEvent {
     time: Date;
     message: string;
 }
+export interface ItemAssetInfo {
+    id: number;
+    name: string;
+    friendlyName: string;
+    description: string;
+    type: string;
+    rarity: string;
+    size_X: number;
+    size_Y: number;
+    iconBase64: string | null;
+}
+
+export interface VehicleAssetInfo {
+    id: number;
+    name: string;
+    vehicleName: string;
+    engine: string;
+    rarity: string;
+}

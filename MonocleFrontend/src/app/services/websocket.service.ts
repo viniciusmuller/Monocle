@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { ServerMessage, ServerMessageType } from 'src/app/types/server';
-import { Barricade, Item, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle } from 'src/app/types/models';
+import { Barricade, Item, ItemAssetInfo, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle, VehicleAssetInfo } from 'src/app/types/models';
 import { PlayerScreenshotResponse, SuccesfulAuthenticationResponse } from '../types/responses';
 import { RequestType } from '../types/requests';
 import { InternalServerError, UserNotFoundError } from '../types/errors';
@@ -27,6 +27,8 @@ export class WebsocketService {
   public onGetServerInfo: Subject<ServerInfo> = new Subject();
   public onGetPlayerScreenshot: Subject<PlayerScreenshotResponse> = new Subject();
   public onGetGameMap: Subject<string> = new Subject();
+  public onGetAllItems: Subject<ItemAssetInfo[]> = new Subject();
+  public onGetAllVehicles: Subject<VehicleAssetInfo[]> = new Subject();
 
   // Events
   public onPlayerMessage: Subject<PlayerMessage> = new Subject();
@@ -39,7 +41,7 @@ export class WebsocketService {
   public userNotFound: Subject<UserNotFoundError> = new Subject();
 
   public connect(host: string, port: number, ssl: boolean) {
-    let protocol = ssl ? "wss" : "ws"; 
+    let protocol = ssl ? "wss" : "ws";
     this.subject = this.create(`${protocol}://${host}:${port}`);
     this.connection = <Subject<any>>this.subject.pipe(map(this.deserialize));
     this.connection.subscribe(this.handleServerMessage.bind(this));
@@ -76,6 +78,12 @@ export class WebsocketService {
       case ServerMessageType.GameMap:
         return this.onGetGameMap.next(message.data as string);
 
+      case ServerMessageType.AllItems:
+        return this.onGetAllItems.next(message.data as ItemAssetInfo[]);
+
+      case ServerMessageType.AllVehicles:
+        return this.onGetAllVehicles.next(message.data as VehicleAssetInfo[]);
+
       // Events
       case ServerMessageType.OnPlayerMessage:
         return this.onPlayerMessage.next(message.data as PlayerMessage);
@@ -99,48 +107,88 @@ export class WebsocketService {
   }
 
   public getPlayers() {
-    this.sendRequestType(RequestType.Players, null); 
+    this.sendRequestType(RequestType.Players, null);
   }
 
   public getVehicles() {
-    this.sendRequestType(RequestType.Vehicles, null); 
+    this.sendRequestType(RequestType.Vehicles, null);
   }
 
   public getBarricades() {
-    this.sendRequestType(RequestType.Barricades, null); 
+    this.sendRequestType(RequestType.Barricades, null);
   }
 
   public getGameMap() {
-    this.sendRequestType(RequestType.GameMap, null); 
+    this.sendRequestType(RequestType.GameMap, null);
   }
 
   public getStructures() {
-    this.sendRequestType(RequestType.Structures, null); 
+    this.sendRequestType(RequestType.Structures, null);
   }
 
   public getServerDetails() {
-    this.sendRequestType(RequestType.ServerInfo, null); 
+    this.sendRequestType(RequestType.ServerInfo, null);
+  }
+
+  public getAllItems() {
+    this.sendRequestType(RequestType.AllItems, null);
+  }
+
+  public getAllVehicles() {
+    this.sendRequestType(RequestType.AllVehicles, null);
   }
 
   public kickPlayer(player: Player) {
-    this.sendRequestType(RequestType.KickPlayer, player.id); 
+    this.sendRequestType(RequestType.KickPlayer, player.id);
   }
 
   public banPlayer(player: Player) {
-    this.sendRequestType(RequestType.BanPlayer, player.id); 
+    this.sendRequestType(RequestType.BanPlayer, player.id);
   }
 
   public destroyVehicle(vehicle: Vehicle) {
-    this.sendRequestType(RequestType.DestroyVehicle, vehicle.instanceId); 
+    this.sendRequestType(RequestType.DestroyVehicle, { instanceId: vehicle.instanceId });
   }
 
   public destroyItem(item: Item) {
-    this.sendRequestType(RequestType.DestroyItem, item.instanceId); 
+    this.sendRequestType(RequestType.DestroyItem, { instanceId: item.instanceId });
   }
-  
+
   public getPlayerScreenshot(id: PlayerId) {
     let request = { userId: id };
-    this.sendRequestType(RequestType.PlayerScreenshot, request); 
+    this.sendRequestType(RequestType.PlayerScreenshot, request);
+  }
+
+  public givePlayerItem(playerId: string, itemId: number, amount: number) {
+    this.sendRequestType(RequestType.GivePlayerItem, { playerId, itemId, amount });
+  }
+
+  public setServerTime(time: number) {
+    this.sendRequestType(RequestType.SetServerTime, { time });
+  }
+
+  public teleportPlayer(playerId: string, x?: number, y?: number, z?: number, targetPlayerId?: string) {
+    this.sendRequestType(RequestType.TeleportPlayer, { playerId, x, y, z, targetPlayerId });
+  }
+
+  public broadcastMessage(message: string, targetPlayerId?: string) {
+    this.sendRequestType(RequestType.BroadcastMessage, { message, targetPlayerId });
+  }
+
+  public healPlayer(playerId: string, health: boolean, food: boolean, water: boolean, stamina: boolean) {
+    this.sendRequestType(RequestType.HealPlayer, { playerId, health, food, water, stamina });
+  }
+
+  public maximizeSkills(playerId: string) {
+    this.sendRequestType(RequestType.MaximizeSkills, { playerId });
+  }
+
+  public spawnVehicle(playerId: string, vehicleId: number) {
+    this.sendRequestType(RequestType.SpawnVehicle, { playerId, vehicleId });
+  }
+
+  public clearPlayerInventory(playerId: string) {
+    this.sendRequestType(RequestType.ClearPlayerInventory, { playerId });
   }
 
   private sendRequestType<T>(type: RequestType, data: T) {

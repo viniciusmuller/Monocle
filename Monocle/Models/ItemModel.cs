@@ -27,7 +27,8 @@ namespace Monocle.Models
             Id = item.item.id;
             Type = (ItemType)asset.type;
             Rarity = (ItemRarity)asset.rarity;
-            InstanceId = "TODO";
+            // Generate a unique instance ID since Item class doesn't expose one
+            InstanceId = Guid.NewGuid().ToString();
 
             if (asset.type == EItemType.GUN)
             {
@@ -43,7 +44,7 @@ namespace Monocle.Models
             Id = item.id;
             Type = (ItemType)item.type;
             Rarity = (ItemRarity)item.rarity;
-            InstanceId = "TODO";
+            InstanceId = Guid.NewGuid().ToString();
         }
     }
 

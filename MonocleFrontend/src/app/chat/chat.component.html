@@ -1,8 +1,13 @@
 <mat-card>
     <mat-card-title>Chat</mat-card-title>
-    <mat-list>
-        <mat-list-item *ngFor="let message of messages">
-            [{{message.time | date: 'mediumTime'}}] [{{message.chatMode}}] {{message.author.name}}: {{message.content}}
-        </mat-list-item>
-    </mat-list>
+    <mat-card-content>
+        <mat-list>
+            <mat-list-item *ngFor="let message of messages">
+                <span class="chat-time">[{{message.time | date: 'mediumTime'}}]</span>
+                <span class="chat-mode">[{{message.chatMode}}]</span>
+                <span class="chat-author">{{message.author.name}}:</span>
+                <span>{{message.content}}</span>
+            </mat-list-item>
+        </mat-list>
+    </mat-card-content>
 </mat-card>

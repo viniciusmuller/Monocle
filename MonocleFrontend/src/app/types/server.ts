@@ -1,25 +1,27 @@
 export enum ServerMessageType {
   // Responses
-  Players,
-  SuccessfulLogin,
-  Vehicles,
-  Barricades,
-  Structures,
-  ServerInfo,
-  PlayerScreenshot,
-  GameMap,
+  Players = "Players",
+  SuccessfulLogin = "SuccessfulLogin",
+  Vehicles = "Vehicles",
+  Barricades = "Barricades",
+  Structures = "Structures",
+  ServerInfo = "ServerInfo",
+  PlayerScreenshot = "PlayerScreenshot",
+  GameMap = "GameMap",
+  AllItems = "AllItems",
+  AllVehicles = "AllVehicles",
 
   // Events
-  OnPlayerDeath,
-  OnPlayerMessage,
-  OnPlayerJoined,
-  OnPlayerLeft,
+  OnPlayerDeath = "OnPlayerDeath",
+  OnPlayerMessage = "OnPlayerMessage",
+  OnPlayerJoined = "OnPlayerJoined",
+  OnPlayerLeft = "OnPlayerLeft",
 
   // Errors
-  InvalidRequestType,
-  UserNotFound,
-  InvalidRequestData,
-  InternalServerError,
+  InvalidRequestType = "InvalidRequestType",
+  UserNotFound = "UserNotFound",
+  InvalidRequestData = "InvalidRequestData",
+  InternalServerError = "InternalServerError",
 }
 
 export interface ServerMessage<T> {

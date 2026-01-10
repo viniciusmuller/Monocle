@@ -7,7 +7,7 @@ namespace Monocle
 {
     public class Monocle : RocketPlugin<MonocleConfiguration>
     {
-        private ServerService ServerService { get; set; }
+        private ServerService ServerService { get; set; } = null!;
 
         protected override void Load()
         {
