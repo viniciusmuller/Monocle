@@ -23,6 +23,7 @@ namespace Monocle.Api
         AllVehicles,
         AuditLog,
         CombatLog,
+        PlayerHistory,
 
         // Events
         OnPlayerDeath,

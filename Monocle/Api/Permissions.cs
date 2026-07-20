@@ -48,6 +48,8 @@ namespace Monocle.Api
             { RequestType.GetAuditLog, Capability.Moderate },
             { RequestType.GetCombatLog, Capability.Moderate },
             { RequestType.MarkCombatLogReviewed, Capability.Moderate },
+            { RequestType.GetPlayerHistory, Capability.Read },
+            { RequestType.SetPlayerNote, Capability.Moderate },
 
             // Administer
             { RequestType.GivePlayerItem, Capability.Administer },

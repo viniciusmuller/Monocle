@@ -26,6 +26,19 @@ export interface RaidAlert {
     time: string;      // ISO UTC
 }
 
+export interface PlayerRecord {
+    playerId: string;
+    name?: string;
+    firstSeen?: string;        // ISO UTC
+    lastSeen?: string;         // ISO UTC
+    totalSeconds: number;
+    connections: number;
+    kickCount: number;
+    warnCount: number;
+    notes?: string;
+    recentConnections: string[];  // ISO UTC, newest first
+}
+
 export interface CombatLogEvent {
     id: string;
     playerId: string;

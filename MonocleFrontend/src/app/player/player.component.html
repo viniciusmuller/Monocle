@@ -80,6 +80,56 @@
             </div>
         </div>
 
+        <mat-expansion-panel *ngIf="userCanModerate || userCanAdminister">
+            <mat-expansion-panel-header>
+                <mat-panel-title>Histórico do jogador</mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div *ngIf="history; else noHistory" class="player-history">
+                <div class="stat-item" *ngIf="history.firstSeen">
+                    <span class="stat-label">Primeira vez visto:</span>
+                    <span class="stat-value">{{ history.firstSeen | timeAgo }}</span>
+                </div>
+                <div class="stat-item" *ngIf="history.lastSeen">
+                    <span class="stat-label">Visto por último:</span>
+                    <span class="stat-value">{{ history.lastSeen | timeAgo }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Tempo total online:</span>
+                    <span class="stat-value">{{ formatDuration(history.totalSeconds) }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Conexões:</span>
+                    <span class="stat-value">{{ history.connections }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Kicks / Avisos:</span>
+                    <span class="stat-value">{{ history.kickCount }} / {{ history.warnCount }}</span>
+                </div>
+
+                <div class="history-connections" *ngIf="history.recentConnections?.length">
+                    <span class="stat-label">Últimas conexões:</span>
+                    <ul>
+                        <li *ngFor="let c of history.recentConnections">{{ c | timeAgo }}</li>
+                    </ul>
+                </div>
+
+                <div class="history-notes">
+                    <mat-form-field appearance="outline" style="width: 100%;">
+                        <mat-label>Notas da staff</mat-label>
+                        <textarea matInput rows="3" [(ngModel)]="noteDraft"
+                            [disabled]="!userCanModerate"></textarea>
+                    </mat-form-field>
+                    <button mat-raised-button color="primary" *ngIf="userCanModerate" (click)="saveNote()">
+                        <mat-icon>save</mat-icon> Salvar nota
+                    </button>
+                </div>
+            </div>
+            <ng-template #noHistory>
+                <p style="color: var(--color-text-secondary);">Sem histórico para este jogador ainda.</p>
+            </ng-template>
+        </mat-expansion-panel>
+
         <mat-expansion-panel>
             <mat-expansion-panel-header>
                 <mat-panel-title>

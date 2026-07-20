@@ -1,6 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { Subscription } from 'rxjs';
 import { Item, Player, PlayerId, ServerInfo } from '../types/models';
+import { PlayerRecord } from '../types/responses';
 import { WebsocketService } from '../services/websocket.service';
 import { GiftItemsDialogComponent } from '../components/gift-items-dialog/gift-items-dialog.component';
 import { TeleportDialogComponent } from '../components/teleport-dialog/teleport-dialog.component';
@@ -11,7 +13,7 @@ import { SpawnVehicleDialogComponent } from '../components/spawn-vehicle-dialog/
   templateUrl: './player.component.html',
   styleUrls: ['./player.component.scss']
 })
-export class PlayerComponent implements OnInit {
+export class PlayerComponent implements OnInit, OnChanges, OnDestroy {
   @Input() player?: Player;
   @Input() userCanModerate?: boolean;
   @Input() userCanAdminister?: boolean;
@@ -22,11 +24,58 @@ export class PlayerComponent implements OnInit {
   @Output() kickRequested = new EventEmitter<Player>();
   @Output() itemDestroyRequested = new EventEmitter<Item>();
 
+  history?: PlayerRecord | null;
+  noteDraft = '';
+  private historySubscription?: Subscription;
+
   constructor(
     private dialog: MatDialog,
     private websocketService: WebsocketService
   ) { }
-  ngOnInit(): void { }
+
+  ngOnInit(): void {
+    this.historySubscription = this.websocketService.onGetPlayerHistory.subscribe(record => {
+      // Only apply the response if it belongs to the currently selected player.
+      if (!record || record.playerId === this.player?.id) {
+        this.history = record;
+        this.noteDraft = record?.notes ?? '';
+      }
+    });
+    this.fetchHistory();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['player']) {
+      this.history = undefined;
+      this.noteDraft = '';
+      this.fetchHistory();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.historySubscription?.unsubscribe();
+  }
+
+  private fetchHistory(): void {
+    if (this.player?.id) {
+      this.websocketService.getPlayerHistory(this.player.id);
+    }
+  }
+
+  saveNote(): void {
+    if (this.player?.id) {
+      this.websocketService.setPlayerNote(this.player.id, this.noteDraft);
+    }
+  }
+
+  // Humanize a duration in seconds to e.g. "3h 20m".
+  formatDuration(totalSeconds: number): string {
+    if (!totalSeconds || totalSeconds < 60) return `${Math.max(0, Math.floor(totalSeconds || 0))}s`;
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    if (hours > 0) return `${hours}h ${minutes}m`;
+    return `${minutes}m`;
+  }
 
   round(number: number): number {
     return Math.round(number)

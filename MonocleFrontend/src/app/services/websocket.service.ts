@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { ServerMessage, ServerMessageType } from 'src/app/types/server';
 import { Barricade, Item, ItemAssetInfo, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle, VehicleAssetInfo } from 'src/app/types/models';
-import { AuditEntry, CombatLogEvent, PlayerScreenshotResponse, RaidAlert, SuccesfulAuthenticationResponse } from '../types/responses';
+import { AuditEntry, CombatLogEvent, PlayerRecord, PlayerScreenshotResponse, RaidAlert, SuccesfulAuthenticationResponse } from '../types/responses';
 import { RequestType } from '../types/requests';
 import { InternalServerError, UnauthorizedError, UserNotFoundError } from '../types/errors';
 
@@ -31,6 +31,7 @@ export class WebsocketService {
   public onGetAllVehicles: Subject<VehicleAssetInfo[]> = new Subject();
   public onGetAuditLog: Subject<AuditEntry[]> = new Subject();
   public onGetCombatLog: Subject<CombatLogEvent[]> = new Subject();
+  public onGetPlayerHistory: Subject<PlayerRecord | null> = new Subject();
 
   // Events
   public onPlayerMessage: Subject<PlayerMessage> = new Subject();
@@ -94,6 +95,9 @@ export class WebsocketService {
 
       case ServerMessageType.CombatLog:
         return this.onGetCombatLog.next(message.data as CombatLogEvent[]);
+
+      case ServerMessageType.PlayerHistory:
+        return this.onGetPlayerHistory.next(message.data as PlayerRecord | null);
 
       // Events
       case ServerMessageType.OnPlayerMessage:
@@ -221,6 +225,14 @@ export class WebsocketService {
 
   public markCombatLogReviewed(id: string, note?: string) {
     this.sendRequestType(RequestType.MarkCombatLogReviewed, { id, note });
+  }
+
+  public getPlayerHistory(playerId: string) {
+    this.sendRequestType(RequestType.GetPlayerHistory, { playerId });
+  }
+
+  public setPlayerNote(playerId: string, notes: string) {
+    this.sendRequestType(RequestType.SetPlayerNote, { playerId, notes });
   }
 
   private sendRequestType<T>(type: RequestType, data: T) {

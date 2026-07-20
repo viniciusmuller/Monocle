@@ -35,6 +35,8 @@ namespace Monocle.Api
         GetAuditLog,
         GetCombatLog,
         MarkCombatLogReviewed,
+        GetPlayerHistory,
+        SetPlayerNote,
     }
 
     internal class LoginRequest
@@ -142,6 +144,17 @@ namespace Monocle.Api
     {
         public string? Id { get; set; }             // combat log event id
         public string? Note { get; set; }           // staff decision note
+    }
+
+    internal class GetPlayerHistoryRequest
+    {
+        public string? PlayerId { get; set; }
+    }
+
+    internal class SetPlayerNoteRequest
+    {
+        public string? PlayerId { get; set; }
+        public string? Notes { get; set; }
     }
 
     internal class BaseRequest<T>

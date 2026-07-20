@@ -48,5 +48,8 @@ namespace Monocle.Persistence
 
         public ICombatLogRepository CombatLog()
             => _useDatabase ? new MySqlCombatLogRepository(_db!) : new JsonCombatLogRepository(_jsonStorage);
+
+        public IPlayerHistoryRepository PlayerHistory()
+            => _useDatabase ? new MySqlPlayerHistoryRepository(_db!) : new JsonPlayerHistoryRepository(_jsonStorage);
     }
 }

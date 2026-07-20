@@ -12,6 +12,7 @@ export enum ServerMessageType {
   AllVehicles = "AllVehicles",
   AuditLog = "AuditLog",
   CombatLog = "CombatLog",
+  PlayerHistory = "PlayerHistory",
 
   // Events
   OnPlayerDeath = "OnPlayerDeath",

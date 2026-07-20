@@ -31,6 +31,7 @@ namespace Monocle.Services
         CombatLogService CombatLog { get; set; }
         RaidDetectionService RaidDetection { get; set; }
         DiscordWebhookService Discord { get; set; }
+        PlayerHistoryService PlayerHistory { get; set; }
 
         JsonSerializerSettings SerializationSettings;
 
@@ -45,6 +46,7 @@ namespace Monocle.Services
             CombatLog = new CombatLogService(Persistence.CombatLog(), config.CombatLogWindowSeconds);
             RaidDetection = new RaidDetectionService(config.RaidDetectionEnabled, config.RaidAlertCooldownSeconds);
             Discord = new DiscordWebhookService(config);
+            PlayerHistory = new PlayerHistoryService(Persistence.PlayerHistory());
 
             SerializationSettings = new JsonSerializerSettings
             {
@@ -124,6 +126,8 @@ namespace Monocle.Services
 
             U.Events.OnPlayerConnected += (player) =>
             {
+                PlayerHistory.OnConnected(player.CSteamID.ToString(), player.DisplayName);
+
                 var @event = EventHandlers.PlayerJoinedOrLeft(player);
                 var message = BuildMessage(ServerMessageType.OnPlayerJoined, @event);
                 BroadcastEvent(message);
@@ -131,6 +135,8 @@ namespace Monocle.Services
 
             U.Events.OnPlayerDisconnected += (player) =>
             {
+                PlayerHistory.OnDisconnected(player.CSteamID.ToString());
+
                 var @event = EventHandlers.PlayerJoinedOrLeft(player);
                 var message = BuildMessage(ServerMessageType.OnPlayerLeft, @event);
                 BroadcastEvent(message);
@@ -375,6 +381,9 @@ namespace Monocle.Services
                     if (msgReq?.Data != null && msgReq.Data.Message != null)
                     {
                         UnturnedService.BroadcastMessage(msgReq.Data.Message, msgReq.Data.TargetPlayerId);
+                        // A broadcast aimed at one player is treated as a formal warning.
+                        if (!string.IsNullOrEmpty(msgReq.Data.TargetPlayerId))
+                            PlayerHistory.RecordWarn(msgReq.Data.TargetPlayerId!);
                     }
                     return;
                 case RequestType.HealPlayer:
@@ -414,6 +423,8 @@ namespace Monocle.Services
                             kickReq.Data.PlayerId ?? "",
                             kickReq.Data.Reason ?? "Kicked by admin"
                         );
+                        if (kickReq.Data.PlayerId != null)
+                            PlayerHistory.RecordKick(kickReq.Data.PlayerId);
                     }
                     return;
                 case RequestType.BanPlayer:
@@ -475,6 +486,23 @@ namespace Monocle.Services
                     }
                     // Return the refreshed list so the panel updates.
                     BuildMessageAndSend(socket, ServerMessageType.CombatLog, CombatLog.Query(null, null, null, 500));
+                    return;
+                case RequestType.GetPlayerHistory:
+                    var historyReq = DeserializeRequest<GetPlayerHistoryRequest>(payload);
+                    if (historyReq?.Data?.PlayerId != null)
+                    {
+                        var record = PlayerHistory.Get(historyReq.Data.PlayerId);
+                        BuildMessageAndSend(socket, ServerMessageType.PlayerHistory, record);
+                    }
+                    return;
+                case RequestType.SetPlayerNote:
+                    var noteReq = DeserializeRequest<SetPlayerNoteRequest>(payload);
+                    if (noteReq?.Data?.PlayerId != null)
+                    {
+                        PlayerHistory.SetNotes(noteReq.Data.PlayerId, noteReq.Data.Notes);
+                        var updated = PlayerHistory.Get(noteReq.Data.PlayerId);
+                        BuildMessageAndSend(socket, ServerMessageType.PlayerHistory, updated);
+                    }
                     return;
                 case RequestType.Unknown:
                     BuildMessageAndSend(socket, ServerMessageType.InvalidRequestType, "The request type was not provided or invalid");
