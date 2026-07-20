@@ -1,42 +1,38 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatIcon } from '@angular/material/icon';
+
+import { environment } from '../../environments/environment';
 import { AuthenticationRequest } from '../types/requests';
-import { environment } from 'src/environments/environment';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { MatButton } from '@angular/material/button';
 
 @Component({
-    selector: 'app-login-component',
-    templateUrl: './login-component.component.html',
-    styleUrls: ['./login-component.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatCheckbox, MatButton]
+  selector: 'app-login-component',
+  imports: [ReactiveFormsModule, MatIcon],
+  templateUrl: './login-component.component.html',
+  styleUrl: './login-component.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponentComponent implements OnInit {
-  loginForm!: FormGroup;
+export class LoginComponentComponent {
+  private readonly formBuilder = inject(FormBuilder);
 
-  @Output() onSubmit = new EventEmitter<AuthenticationRequest>();
+  readonly isConnecting = input(false);
+  readonly errorMessage = input<string | null>(null);
+  readonly onSubmit = output<AuthenticationRequest>();
+  readonly passwordVisible = signal(false);
 
-  constructor(private formBuilder: FormBuilder) { }
+  readonly loginForm = this.formBuilder.nonNullable.group({
+    host: [environment.defaultHost, Validators.required],
+    port: [environment.defaultPort, [Validators.required, Validators.min(1), Validators.max(65535)]],
+    username: ['', Validators.required],
+    password: ['', Validators.required],
+    ssl: [environment.defaultSsl],
+  });
 
-  ngOnInit(): void {
-    // Connection fields default from environment config; credentials always start empty
-    // so no secret is ever baked into the shipped bundle.
-    this.loginForm = this.formBuilder.group({
-      host: [environment.defaultHost, [Validators.required]],
-      port: [environment.defaultPort, [Validators.required]],
-      username: ['', [Validators.required]],
-      password: ['', [Validators.required]],
-      ssl: environment.defaultSsl,
-    })
-  }
-
-  submit() {
-    if (!this.loginForm.valid) {
+  submit(): void {
+    if (this.loginForm.invalid || this.isConnecting()) {
+      this.loginForm.markAllAsTouched();
       return;
     }
-
-    this.onSubmit.emit(this.loginForm.value);
+    this.onSubmit.emit(this.loginForm.getRawValue());
   }
 }

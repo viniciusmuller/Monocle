@@ -1,25 +1,45 @@
-<form [formGroup]="loginForm" class="d-flex flex-column" (submit)="submit()">
-    <mat-form-field>
-        <mat-label>Host</mat-label>
-        <input matInput placeholder="Host" formControlName="host" type="text" />
-    </mat-form-field>
+<form class="connection-form" [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+  <div class="connection-form__row">
+    <label class="form-field">
+      <span>Host</span>
+      <input formControlName="host" type="text" autocomplete="url" placeholder="localhost" />
+      @if (loginForm.controls.host.touched && loginForm.controls.host.invalid) { <small>Informe o endereço do servidor.</small> }
+    </label>
+    <label class="form-field form-field--port">
+      <span>Porta</span>
+      <input formControlName="port" type="number" inputmode="numeric" min="1" max="65535" />
+    </label>
+  </div>
 
-    <mat-form-field>
-        <mat-label>Port</mat-label>
-        <input matInput placeholder="Port" formControlName="port" type="number" />
-    </mat-form-field>
+  <label class="form-field">
+    <span>Usuário</span>
+    <input formControlName="username" type="text" autocomplete="username" placeholder="Seu usuário" />
+    @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) { <small>Informe o usuário.</small> }
+  </label>
 
-    <mat-form-field>
-        <mat-label>Username</mat-label>
-        <input matInput placeholder="Username" formControlName="username" type="text" />
-    </mat-form-field>
+  <label class="form-field">
+    <span>Senha</span>
+    <span class="password-field">
+      <input formControlName="password" [type]="passwordVisible() ? 'text' : 'password'" autocomplete="current-password" placeholder="Sua senha" />
+      <button type="button" (click)="passwordVisible.update(value => !value)" [attr.aria-label]="passwordVisible() ? 'Ocultar senha' : 'Mostrar senha'">
+        <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+    </span>
+    @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) { <small>Informe a senha.</small> }
+  </label>
 
-    <mat-form-field>
-        <mat-label>Password</mat-label>
-        <input matInput placeholder="Password" formControlName="password" type="password" />
-    </mat-form-field>
+  <label class="secure-toggle">
+    <input formControlName="ssl" type="checkbox" />
+    <span><strong>Conexão segura (SSL)</strong><small>Use quando o servidor estiver configurado com TLS.</small></span>
+  </label>
 
-    <mat-checkbox formControlName="ssl">SSL</mat-checkbox>
+  @if (errorMessage()) {
+    <div class="form-error" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ errorMessage() }}</span></div>
+  }
 
-    <button mat-raised-button id="submit" color="primary" type="submit">Submit</button>
+  <button class="button button--primary connection-form__submit" type="submit" [disabled]="isConnecting()">
+    @if (isConnecting()) { <span class="button-spinner" aria-hidden="true"></span>Conectando… }
+    @else { Conectar ao servidor <mat-icon aria-hidden="true">arrow_forward</mat-icon> }
+  </button>
+  <p class="connection-form__privacy"><mat-icon aria-hidden="true">lock</mat-icon>As credenciais são enviadas apenas ao servidor informado.</p>
 </form>

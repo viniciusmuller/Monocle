@@ -1,104 +1,109 @@
-@if (loggedIn) {
-  <div>
-    <div class="container-fluid">
-      <!-- Row 1: Map + Players List  -->
-      <div class="row row-main">
-        <div class="col-map">
-          <app-map (onPlayerSelected)="playerSelected($event)" (onVehicleSelected)="vehicleSelected($event)"
-            (onBaseSelected)="baseSelected($event)" [serverInfo]="serverInfo" [bases]="bases"
-            [vehicles]="vehicles" [players]="players" [mapImageUrl]="gameMapUrl">
-          </app-map>
-        </div>
-        <div class="col-sidebar">
-          <app-players-display (onPlayerSelected)="playerSelected($event)"
-          [players]="players"></app-players-display>
-        </div>
-      </div>
-      <!-- Row 2: Server Details + Player/Vehicle/Base Info -->
-      <div class="row row-info">
-        <div class="col-server">
-          <div class="server-header-actions"
-            style="margin-bottom: 10px; display: flex; justify-content: flex-end;">
-            @if (userCanModerate()) {
-              <button mat-raised-button color="accent" (click)="openBroadcastDialog()">
-                <mat-icon>campaign</mat-icon> Broadcast Message
-              </button>
-            }
-            @if (userCanModerate()) {
-              <button mat-raised-button color="primary" (click)="openAuditLogDialog()">
-                <mat-icon>history</mat-icon> Audit Log
-              </button>
-            }
-            @if (userCanModerate()) {
-              <button mat-raised-button color="warn" (click)="openCombatLogDialog()">
-                <mat-icon>gpp_maybe</mat-icon> Combat Log
-              </button>
-            }
-            @if (userCanModerate()) {
-              <button mat-raised-button color="accent" (click)="openEconomyDialog()">
-                <mat-icon>payments</mat-icon> Economia
-              </button>
-            }
+@if (facade.loggedIn()) {
+  <div class="app-shell">
+    <app-sidebar
+      [active]="activeSection()"
+      [canModerate]="facade.canModerate()"
+      [collapsed]="sidebarCollapsed()"
+      (collapseToggled)="sidebarCollapsed.update(value => !value)"
+      (actionSelected)="selectNavigation($event)" />
+
+    <div class="app-shell__workspace">
+      <app-server-status [server]="facade.serverInfo()" [averagePing]="averagePing()" />
+
+      <main id="overview" class="dashboard-page">
+        <header class="page-header">
+          <div>
+            <span class="section-eyebrow">Central de operações</span>
+            <h1>Visão geral</h1>
+            <p>Acompanhe o servidor, investigue incidentes e gerencie entidades em tempo real.</p>
           </div>
-          <app-server-details [serverInfo]="serverInfo"
-          [totalPlayers]="players?.length ?? 0"></app-server-details>
-        </div>
-        <div class="col-entity">
-          @if (selectedEntity) {
-            <div>
-              @switch (selectedEntity.type) {
-                @case (selectedEntityType.Player) {
-                  <div>
-                    <app-player (onWatchRequest)="watchPlayer($event)" [userCanModerate]="userCanModerate()"
-                      [userCanAdminister]="userCanAdminister()"
-                      [player]="getSelectedPlayer()" [serverInfo]="serverInfo" [allPlayers]="players" (banRequested)="banPlayer($event)"
-                      (kickRequested)="kickPlayer($event)" (itemDestroyRequested)="destroyItem($event)">
-                    </app-player>
-                  </div>
-                }
-                @case (selectedEntityType.Vehicle) {
-                  <div>
-                    <app-vehicle [userCanAdminister]="userCanAdminister()" [vehicle]="getSelectedVehicle()"
-                    (onEmitDestroy)="destroyVehicle($event)"></app-vehicle>
-                  </div>
-                }
-                @case (selectedEntityType.Base) {
-                  <div>
-                    <app-base [base]="getSelectedBase()" [userCanAdminister]="userCanAdminister()"
-                      [barricades]="getSelectedBase()?.barricades"
-                      [structures]="getSelectedBase()?.structures"
-                    (destroyItemRequested)="destroyItem($event)"></app-base>
-                  </div>
-                }
-              }
+          @if (facade.canModerate()) {
+            <div class="page-header__actions">
+              <button class="button button--secondary" type="button" (click)="facade.openAuditLogDialog()">
+                <mat-icon aria-hidden="true">history</mat-icon>Auditoria
+              </button>
+              <button class="button button--primary" type="button" (click)="facade.openBroadcastDialog()">
+                <mat-icon aria-hidden="true">campaign</mat-icon>Transmitir mensagem
+              </button>
             </div>
-          } @else {
-            <mat-card>
-              <mat-card-title>No entity selected</mat-card-title>
-              <mat-card-content>
-                <p style="text-align: center; color: var(--color-text-secondary);">Click an icon in the map and start
-                exploring</p>
-              </mat-card-content>
-            </mat-card>
           }
+        </header>
+
+        <section class="overview-strip" aria-label="Resumo operacional">
+          <article><span class="overview-strip__icon overview-strip__icon--blue"><mat-icon>group</mat-icon></span><div><small>Jogadores online</small><strong>{{ facade.players().length }}</strong></div><em>de {{ facade.serverInfo()?.maxPlayers ?? 0 }}</em></article>
+          <article><span class="overview-strip__icon overview-strip__icon--violet"><mat-icon>directions_car</mat-icon></span><div><small>Veículos rastreados</small><strong>{{ facade.vehicles().length }}</strong></div><em>ao vivo</em></article>
+          <article><span class="overview-strip__icon overview-strip__icon--cyan"><mat-icon>home_work</mat-icon></span><div><small>Bases detectadas</small><strong>{{ facade.bases().length }}</strong></div><em>agrupadas</em></article>
+          <article [class.overview-strip__critical]="facade.activeIncidents().length"><span class="overview-strip__icon overview-strip__icon--red"><mat-icon>crisis_alert</mat-icon></span><div><small>Incidentes ativos</small><strong>{{ facade.activeIncidents().length }}</strong></div><em>{{ facade.activeIncidents().length ? 'requer atenção' : 'estável' }}</em></article>
+        </section>
+
+        <div class="dashboard-grid">
+          <div class="dashboard-grid__main">
+            <div id="map-section">
+              <app-map
+                [serverInfo]="facade.serverInfo()"
+                [mapImageUrl]="facade.gameMapUrl()"
+                [players]="facade.players()"
+                [vehicles]="facade.vehicles()"
+                [bases]="facade.bases()"
+                [incidents]="facade.activeIncidents()"
+                [selectedEntityId]="selectedEntityId()"
+                (onPlayerSelected)="facade.selectPlayer($event)"
+                (onVehicleSelected)="facade.selectVehicle($event)"
+                (onBaseSelected)="facade.selectBase($event)" />
+            </div>
+
+            <div id="incidents">
+              <app-activity-feed
+                [events]="facade.activities()"
+                [messages]="facade.chatLog()"
+                (reviewRequested)="facade.openCombatLogDialog()" />
+            </div>
+          </div>
+
+          <div id="management" class="dashboard-grid__inspector">
+            <app-entity-inspector
+              [player]="facade.selectedPlayer()"
+              [vehicle]="facade.selectedVehicle()"
+              [base]="facade.selectedBase()"
+              [players]="facade.players()"
+              [serverInfo]="facade.serverInfo()"
+              [canModerate]="facade.canModerate()"
+              [canAdminister]="facade.canAdminister()"
+              (closeRequested)="facade.clearSelection()"
+              (playerSelected)="facade.selectPlayer($event)"
+              (watchRequested)="facade.watchPlayer($event)"
+              (banRequested)="facade.banPlayer($event)"
+              (kickRequested)="facade.kickPlayer($event)"
+              (vehicleDestroyRequested)="facade.destroyVehicle($event)"
+              (itemDestroyRequested)="facade.destroyItem($event)" />
+          </div>
         </div>
-      </div>
-      <!-- Row 3: Chat + Events -->
-      <div class="row row-activity">
-        <div class="col-chat">
-          <app-chat [messages]="chatLog"></app-chat>
-        </div>
-        <div class="col-events">
-          <app-event-log [events]="eventLog"></app-event-log>
-        </div>
-      </div>
+      </main>
     </div>
   </div>
 } @else {
-  <div class="d-flex flex-center">
-    <h1>Please connect to a Monocle server.</h1>
-    <app-login-component (onSubmit)="connectAndLogin($event)"></app-login-component>
-  </div>
+  <main class="login-page">
+    <section class="login-page__story" aria-labelledby="login-title">
+      <span class="login-page__mark"><mat-icon aria-hidden="true">visibility</mat-icon></span>
+      <div>
+        <span class="section-eyebrow">Operações em tempo real</span>
+        <h1 id="login-title">Seu servidor,<br><span>sob controle.</span></h1>
+        <p>Monitore jogadores, bases, veículos e incidentes em uma única central operacional.</p>
+      </div>
+      <div class="login-page__signals" aria-hidden="true">
+        <span><mat-icon>map</mat-icon>Mapa tático</span>
+        <span><mat-icon>crisis_alert</mat-icon>Alertas de raid</span>
+        <span><mat-icon>shield</mat-icon>Moderação</span>
+      </div>
+    </section>
+    <section class="login-page__form" aria-label="Conectar ao servidor">
+      <div class="login-card">
+        <header><span class="section-eyebrow">Acesso seguro</span><h2>Conectar ao Monocle</h2><p>Use as credenciais configuradas no seu servidor.</p></header>
+        <app-login-component
+          [isConnecting]="facade.isConnecting()"
+          [errorMessage]="facade.connectionError()"
+          (onSubmit)="facade.connectAndLogin($event)" />
+      </div>
+    </section>
+  </main>
 }
-
-
