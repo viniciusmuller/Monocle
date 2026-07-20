@@ -11,6 +11,10 @@
   <ItemGroup>
     <PackageReference Include="Fleck" Version="1.2.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.2-beta1" />
+    <!-- Fully-managed MySQL/MariaDB driver (no native deps). Used for the optional
+         database persistence backend. Copy MySqlConnector.dll and its dependencies
+         from bin/ into the server's Rocket/Libraries when deploying. -->
+    <PackageReference Include="MySqlConnector" Version="2.3.7" />
   </ItemGroup>
 
   <ItemGroup>

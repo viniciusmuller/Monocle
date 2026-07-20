@@ -25,7 +25,7 @@ namespace Monocle.Services
         MonocleConfiguration Config { get; set; }
         UnturnedService UnturnedService { get; set; }
         LoginAttemptTracker LoginAttempts { get; set; }
-        MonocleStorage Storage { get; set; }
+        PersistenceFactory Persistence { get; set; }
         AuditLogService AuditLog { get; set; }
 
         JsonSerializerSettings SerializationSettings;
@@ -36,8 +36,8 @@ namespace Monocle.Services
             LoggedInUsers = new();
             UnturnedService = unturnedService;
             LoginAttempts = new LoginAttemptTracker(config.MaxFailedLoginAttempts, config.LoginLockoutSeconds);
-            Storage = new MonocleStorage(config.DataDirectory);
-            AuditLog = new AuditLogService(Storage);
+            Persistence = new PersistenceFactory(config);
+            AuditLog = new AuditLogService(Persistence.AuditLog());
 
             SerializationSettings = new JsonSerializerSettings
             {

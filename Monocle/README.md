@@ -17,8 +17,13 @@ references into the Visual Studio Project.
 - SDG.NetTransport                - Unturned\Unturned_Data\Managed
 
 # Running
-- Build the project using Visual Studio
-- Copy the generated `obj/Debug/net461/Monocle.dll` to the `Servers/YourServer/Rocket/Plugins` folder.
-- Copy the generated `bin/Debug/net461/Fleck.dll` to the `Servers/YourServer/Rocket/Libraries` folder.
-- Copy the generated `bin/Debug/net461/Newtonsoft.Json.dll` to the `Servers/YourServer/Rocket/Libraries` folder.
+- Build the project using Visual Studio (or `dotnet build`)
+- Copy the generated `bin/Debug/net480/Monocle.dll` to the `Servers/YourServer/Rocket/Plugins` folder.
+- Copy these from `bin/Debug/net480/` to `Servers/YourServer/Rocket/Libraries`:
+  - `Fleck.dll`
+  - `Newtonsoft.Json.dll`
+  - `MySqlConnector.dll` (only if you enable the database backend)
+  - any dependency DLLs emitted alongside them (e.g. `System.Buffers.dll`, `System.Memory.dll`,
+    `System.Threading.Tasks.Extensions.dll`) — copy the whole set if a load-time
+    `FileNotFoundException` about a dependency appears.
 

@@ -28,10 +28,15 @@ namespace Monocle.Config
         // Force re-authentication after a session has been open this long. 0 = never expire.
         public int SessionTimeoutMinutes { get; set; }
 
-        // Directory where Monocle persists data (audit log, combat log, player history).
+        // Directory where Monocle persists data when the database is disabled (JSON fallback).
         // Relative paths resolve from the Unturned server's working directory. If null/empty
         // it defaults to "Rocket/Plugins/Monocle/data".
         public string? DataDirectory { get; set; }
+
+        // MySQL/MariaDB persistence. When Enabled and reachable, audit log / combat log /
+        // player history are stored here; otherwise Monocle falls back to JSON files in
+        // DataDirectory so the plugin always loads.
+        public MonocleDatabaseConfiguration Database { get; set; } = null!;
 
         public void LoadDefaults()
         {
@@ -53,6 +58,7 @@ namespace Monocle.Config
             LoginLockoutSeconds = 300;
             SessionTimeoutMinutes = 720;
             DataDirectory = null;
+            Database = new MonocleDatabaseConfiguration();
         }
     }
 
@@ -61,5 +67,28 @@ namespace Monocle.Config
         public string? Username { get; set; }
         public string? Password { get; set; } // TODO: Maybe use password hash
         public AuthorizedUserType Type { get; set; }
+    }
+
+    public class MonocleDatabaseConfiguration
+    {
+        public bool Enabled { get; set; } = false;
+        public string Host { get; set; } = "127.0.0.1";
+        public uint Port { get; set; } = 3306;
+        public string Database { get; set; } = "unturned";
+        public string User { get; set; } = "";
+        public string Password { get; set; } = "";
+
+        public string BuildConnectionString()
+        {
+            var builder = new MySqlConnector.MySqlConnectionStringBuilder
+            {
+                Server = Host,
+                Port = Port,
+                Database = Database,
+                UserID = User,
+                Password = Password,
+            };
+            return builder.ConnectionString;
+        }
     }
 }
