@@ -1,0 +1,40 @@
+<aside class="sidebar" [class.sidebar--collapsed]="collapsed()" aria-label="Navegação principal">
+  <div class="sidebar__brand">
+    <span class="sidebar__mark" aria-hidden="true"><mat-icon>visibility</mat-icon></span>
+    @if (!collapsed()) {
+      <span class="sidebar__wordmark">Monocle</span>
+    }
+    <button class="icon-button sidebar__collapse" type="button" (click)="collapseToggled.emit()"
+      [attr.aria-label]="collapsed() ? 'Expandir navegação' : 'Recolher navegação'">
+      <mat-icon>{{ collapsed() ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left' }}</mat-icon>
+    </button>
+  </div>
+
+  <nav class="sidebar__nav">
+    @for (item of navigation; track item.action) {
+      <button class="sidebar__item" type="button"
+        [class.sidebar__item--active]="active() === item.action"
+        [disabled]="item.protected && !canModerate()"
+        [attr.aria-current]="active() === item.action ? 'page' : null"
+        [attr.title]="collapsed() ? item.label : null"
+        (click)="actionSelected.emit(item.action)">
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+        @if (!collapsed()) {
+          <span>{{ item.label }}</span>
+        }
+      </button>
+    }
+  </nav>
+
+  <div class="sidebar__footer">
+    <button class="sidebar__item" type="button" disabled title="Nenhuma configuração exposta pelo servidor">
+      <mat-icon aria-hidden="true">settings</mat-icon>
+      @if (!collapsed()) {
+        <span>Configurações</span>
+      }
+    </button>
+    @if (!collapsed()) {
+      <span class="sidebar__version">Painel operacional</span>
+    }
+  </div>
+</aside>

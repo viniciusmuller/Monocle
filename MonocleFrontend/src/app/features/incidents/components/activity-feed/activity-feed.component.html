@@ -1,0 +1,52 @@
+<section class="activity-card" aria-labelledby="activity-heading">
+  <header class="activity-card__header">
+    <div>
+      <span class="section-eyebrow">Monitoramento</span>
+      <h2 id="activity-heading">Atividade e incidentes</h2>
+    </div>
+    <div class="segmented-control" aria-label="Filtrar atividade">
+      <button type="button" [class.is-active]="filter() === 'all'" (click)="filter.set('all')">Todos</button>
+      <button type="button" [class.is-active]="filter() === 'incidents'" (click)="filter.set('incidents')">Incidentes</button>
+      <button type="button" [class.is-active]="filter() === 'players'" (click)="filter.set('players')">Jogadores</button>
+      <button type="button" [class.is-active]="filter() === 'chat'" (click)="filter.set('chat')">Chat</button>
+    </div>
+  </header>
+
+  <div class="activity-card__list">
+    @if (filter() === 'chat') {
+      @for (message of messages(); track $index) {
+        <article class="activity-row">
+          <span class="activity-row__icon"><mat-icon aria-hidden="true">chat_bubble</mat-icon></span>
+          <div class="activity-row__content">
+            <div class="activity-row__title"><strong>{{ message.author.name }}</strong><time>{{ message.time | date:'HH:mm:ss' }}</time></div>
+            <p>{{ message.content }}</p>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state empty-state--compact"><mat-icon>forum</mat-icon><strong>Nenhuma mensagem</strong><span>O chat aparecerá aqui em tempo real.</span></div>
+      }
+    } @else {
+    @for (event of filteredEvents(); track event.id) {
+      <article class="activity-row" [class]="'activity-row activity-row--' + event.severity">
+        <span class="activity-row__icon"><mat-icon aria-hidden="true">{{ icon(event.kind) }}</mat-icon></span>
+        <div class="activity-row__content">
+          <div class="activity-row__title">
+            <strong>{{ event.title }}</strong>
+            <time [attr.datetime]="event.occurredAt.toISOString()">{{ event.occurredAt | date:'HH:mm:ss' }}</time>
+          </div>
+          <p>{{ event.detail }}</p>
+        </div>
+        @if (event.kind === 'raid' || event.kind === 'combat') {
+          <button class="button button--ghost button--small" type="button" (click)="reviewRequested.emit()">Revisar</button>
+        }
+      </article>
+    } @empty {
+      <div class="empty-state empty-state--compact">
+        <mat-icon aria-hidden="true">shield</mat-icon>
+        <strong>Nenhuma atividade registrada</strong>
+        <span>Novos eventos aparecerão aqui em tempo real.</span>
+      </div>
+    }
+    }
+  </div>
+</section>

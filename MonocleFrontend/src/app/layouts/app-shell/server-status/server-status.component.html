@@ -1,0 +1,15 @@
+<header class="status-bar">
+  <div class="status-bar__identity">
+    <span class="status-bar__eyebrow">Servidor conectado</span>
+    <strong>{{ server()?.serverName || 'Monocle' }}</strong>
+  </div>
+
+  <dl class="status-bar__metrics" aria-label="Status do servidor">
+    <div><dt>Jogadores</dt><dd><mat-icon>group</mat-icon>{{ playerCapacity() }}</dd></div>
+    <div><dt>Ping médio</dt><dd><mat-icon>network_ping</mat-icon>{{ averagePing() ?? '--' }} ms</dd></div>
+    <div><dt>Hora do jogo</dt><dd><mat-icon>schedule</mat-icon>{{ gameClock() }}</dd></div>
+    <div><dt>Mapa</dt><dd><mat-icon>public</mat-icon>{{ server()?.mapName || 'Carregando' }}</dd></div>
+  </dl>
+
+  <div class="status-bar__live"><span aria-hidden="true"></span>Ao vivo</div>
+</header>

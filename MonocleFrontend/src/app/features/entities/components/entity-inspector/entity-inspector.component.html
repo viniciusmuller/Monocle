@@ -1,0 +1,89 @@
+<aside class="inspector" aria-label="Painel de gerenciamento">
+  <header class="inspector__header">
+    <div>
+      <span class="section-eyebrow">Gerenciamento</span>
+      <h2>{{ tab() === 'players' ? 'Jogadores online' : 'Entidade selecionada' }}</h2>
+    </div>
+    @if (hasSelection() && tab() === 'details') {
+      <button class="icon-button" type="button" aria-label="Fechar detalhes" (click)="closeRequested.emit()"><mat-icon>close</mat-icon></button>
+    }
+  </header>
+
+  <div class="inspector__tabs" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'details'" [class.is-active]="tab() === 'details'" (click)="tab.set('details')">Detalhes</button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'players'" [class.is-active]="tab() === 'players'" (click)="tab.set('players')">Jogadores <span>{{ players().length }}</span></button>
+  </div>
+
+  <div class="inspector__body">
+    @if (tab() === 'players') {
+      <div class="player-list">
+        @for (onlinePlayer of players(); track onlinePlayer.id) {
+          <button type="button" class="player-list__item" (click)="playerSelected.emit(onlinePlayer.id); tab.set('details')">
+            <span class="player-list__avatar">{{ onlinePlayer.name.slice(0, 1).toUpperCase() }}</span>
+            <span class="player-list__identity"><strong>{{ onlinePlayer.name }}</strong><small>{{ onlinePlayer.ping }} ms · {{ onlinePlayer.health }} HP</small></span>
+            <span class="status-dot" [class.status-dot--warning]="onlinePlayer.ping > 150"></span>
+          </button>
+        } @empty {
+          <div class="empty-state empty-state--compact"><mat-icon>group_off</mat-icon><strong>Ninguém online</strong><span>A lista atualizará automaticamente.</span></div>
+        }
+      </div>
+    } @else if (vehicle(); as selectedVehicle) {
+      <div class="entity-heading">
+        <span class="entity-heading__icon entity-heading__icon--vehicle"><mat-icon>{{ vehicleIcon(selectedVehicle) }}</mat-icon></span>
+        <div><span class="entity-heading__type">Veículo</span><h3>{{ selectedVehicle.name }}</h3><small>#{{ selectedVehicle.instanceId.slice(0, 8) }}</small></div>
+      </div>
+
+      <div class="metric-list">
+        <div class="metric"><div><span>Integridade</span><strong>{{ selectedVehicle.health }}%</strong></div><span class="progress"><i [style.width.%]="healthPercent(selectedVehicle.health)"></i></span></div>
+        <div class="metric"><div><span>Combustível</span><strong>{{ selectedVehicle.fuel }}%</strong></div><span class="progress progress--blue"><i [style.width.%]="healthPercent(selectedVehicle.fuel)"></i></span></div>
+        <div class="metric"><div><span>Bateria</span><strong>{{ selectedVehicle.battery }}%</strong></div><span class="progress progress--violet"><i [style.width.%]="healthPercent(selectedVehicle.battery)"></i></span></div>
+      </div>
+
+      <dl class="property-list">
+        <div><dt>Estado</dt><dd><span class="badge" [class.badge--warning]="selectedVehicle.isLocked">{{ selectedVehicle.isLocked ? 'Trancado' : 'Destrancado' }}</span></dd></div>
+        <div><dt>Proprietário</dt><dd>{{ selectedVehicle.ownerId || 'Nenhum' }}</dd></div>
+        <div><dt>Posição</dt><dd>{{ selectedVehicle.position.x | number:'1.0-0' }}, {{ selectedVehicle.position.z | number:'1.0-0' }}</dd></div>
+      </dl>
+
+      @if (canAdminister()) {
+        <div class="danger-zone">
+          <div><strong>Ação destrutiva</strong><span>Remove permanentemente este veículo.</span></div>
+          <button class="button button--danger button--small" type="button" (click)="vehicleDestroyRequested.emit(selectedVehicle)">Destruir</button>
+        </div>
+      }
+    } @else if (player(); as selectedPlayer) {
+      @defer (when player()) {
+        <app-player
+          [player]="selectedPlayer"
+          [serverInfo]="serverInfo() ?? undefined"
+          [allPlayers]="players()"
+          [userCanModerate]="canModerate()"
+          [userCanAdminister]="canAdminister()"
+          (onWatchRequest)="watchRequested.emit($event)"
+          (banRequested)="banRequested.emit($event)"
+          (kickRequested)="kickRequested.emit($event)"
+          (itemDestroyRequested)="itemDestroyRequested.emit($event)" />
+      } @placeholder {
+        <div class="empty-state empty-state--compact"><span class="button-spinner"></span><span>Carregando gerenciamento…</span></div>
+      }
+    } @else if (base(); as selectedBase) {
+      @defer (when base()) {
+        <app-base
+          [base]="selectedBase"
+          [barricades]="selectedBase.barricades"
+          [structures]="selectedBase.structures"
+          [userCanAdminister]="canAdminister()"
+          (destroyItemRequested)="itemDestroyRequested.emit($event)" />
+      } @placeholder {
+        <div class="empty-state empty-state--compact"><span class="button-spinner"></span><span>Carregando gerenciamento…</span></div>
+      }
+    } @else {
+      <div class="empty-state">
+        <mat-icon aria-hidden="true">ads_click</mat-icon>
+        <strong>Selecione uma entidade</strong>
+        <span>Clique em um marcador do mapa ou escolha um jogador para abrir os detalhes.</span>
+        <button class="button button--secondary button--small" type="button" (click)="tab.set('players')">Ver jogadores</button>
+      </div>
+    }
+  </div>
+</aside>
