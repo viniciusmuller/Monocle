@@ -150,6 +150,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .mat-expansion-panel, .mat-mdc-expansion-panel { color: var(--text-primary) !important; background: var(--surface-elevated) !important; border: 1px solid var(--border-subtle); border-radius: 9px !important; box-shadow: none !important; }
 .mat-expansion-panel-header-title, .mat-expansion-panel-header-description { color: var(--text-primary) !important; }
 
+/* Shared operational dialog primitives. */
+.operation-dialog__header { padding: 22px 22px 16px !important; display: flex !important; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border-subtle); }
+.operation-dialog__header::before { display: none !important; }
+.operation-dialog__header h2 { margin: 4px 0 3px; color: var(--text-primary); font-size: 18px; line-height: 1.2; letter-spacing: -.025em; }
+.operation-dialog__header p { margin: 0; color: var(--text-tertiary); font-size: 10px; font-weight: 450; letter-spacing: 0; }
+.operation-dialog__content { min-height: 180px; padding: 18px 22px !important; }
+.operation-dialog__toolbar { margin-bottom: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.operation-dialog__field { min-width: 0; display: grid; gap: 6px; }
+.operation-dialog__field > span { color: var(--text-secondary); font-size: 10px; font-weight: 620; }
+.operation-dialog__input, .operation-dialog__select, .operation-dialog__textarea { width: 100%; color: var(--text-primary); background: var(--surface-input); border: 1px solid var(--border-default); border-radius: 9px; transition: border-color 140ms ease, box-shadow 140ms ease; }
+.operation-dialog__input, .operation-dialog__select { min-height: 38px; padding: 0 11px; }
+.operation-dialog__textarea { min-height: 104px; padding: 10px 11px; resize: vertical; line-height: 1.5; }
+.operation-dialog__input::placeholder, .operation-dialog__textarea::placeholder { color: var(--text-tertiary); }
+.operation-dialog__input:focus, .operation-dialog__select:focus, .operation-dialog__textarea:focus { outline: 0; border-color: var(--focus-ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 14%, transparent); }
+.operation-dialog__table-wrap { overflow: auto; border: 1px solid var(--border-subtle); border-radius: 10px; }
+.operation-dialog__table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.operation-dialog__table th { padding: 10px 12px; color: var(--text-tertiary); background: var(--surface-muted); font-size: 9px; font-weight: 680; letter-spacing: .06em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.operation-dialog__table td { padding: 11px 12px; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); vertical-align: top; }
+.operation-dialog__table tbody tr:hover { background: var(--surface-hover); }
+.operation-dialog__mono { max-width: 300px; color: var(--text-tertiary); font-family: var(--font-mono); font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+.operation-dialog__state { min-height: 180px; padding: 24px; display: grid; place-items: center; align-content: center; gap: 8px; color: var(--text-tertiary); text-align: center; }
+.operation-dialog__state mat-icon { width: 28px; height: 28px; font-size: 28px; }
+.operation-dialog__state strong { color: var(--text-secondary); font-size: 12px; }
+.operation-dialog__state span { max-width: 320px; font-size: 10px; line-height: 1.55; }
+.operation-dialog__state--error mat-icon { color: var(--status-critical); }
+.operation-dialog__actions { min-height: 64px; padding: 12px 22px !important; gap: 8px; border-top: 1px solid var(--border-subtle); }
+.operation-dialog__form { display: grid; gap: 14px; }
+
+@media (max-width: 640px) {
+  .operation-dialog__header { padding: 18px 16px 14px !important; }
+  .operation-dialog__content { padding: 16px !important; }
+  .operation-dialog__toolbar { grid-template-columns: 1fr; }
+  .operation-dialog__toolbar .button { width: 100%; }
+  .operation-dialog__actions { padding: 10px 16px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

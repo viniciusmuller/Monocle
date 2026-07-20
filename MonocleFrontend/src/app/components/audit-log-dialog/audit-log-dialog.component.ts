@@ -1,13 +1,11 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { WebsocketService } from 'src/app/services/websocket.service';
 import { AuditEntry } from 'src/app/types/responses';
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
 
@@ -15,9 +13,11 @@ import { MatIcon } from '@angular/material/icon';
     selector: 'app-audit-log-dialog',
     templateUrl: './audit-log-dialog.component.html',
     styleUrls: ['./audit-log-dialog.component.scss'],
-    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatFormField, MatLabel, MatInput, FormsModule, MatButton, MatIcon, MatDialogActions]
+    imports: [DatePipe, MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, MatIcon, MatDialogActions]
 })
 export class AuditLogDialogComponent implements OnInit, OnDestroy {
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
   entries: AuditEntry[] = [];
   loading = true;
   filterTarget = '';
@@ -33,6 +33,7 @@ export class AuditLogDialogComponent implements OnInit, OnDestroy {
     this.subscription = this.websocketService.onGetAuditLog.subscribe(entries => {
       this.entries = entries;
       this.loading = false;
+      this.changeDetector.detectChanges();
     });
     this.refresh();
   }

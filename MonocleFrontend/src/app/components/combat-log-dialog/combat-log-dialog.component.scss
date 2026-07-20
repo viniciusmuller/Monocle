@@ -1,65 +1,51 @@
-.cl-filters {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.cl-msg {
-  padding: 24px 0;
-  text-align: center;
-  color: var(--color-text-secondary, #888);
-}
+.cl-list { display: grid; gap: 10px; }
 
 .cl-card {
-  border: 1px solid rgba(128, 128, 128, 0.3);
-  border-left: 4px solid #e53935; // pending = red
-  border-radius: 6px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
+  border: 1px solid color-mix(in srgb, var(--status-warning) 38%, var(--border-default));
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-panel);
 
   &.reviewed {
-    border-left-color: #43a047; // reviewed = green
-    opacity: 0.75;
+    border-color: var(--border-subtle);
   }
 }
 
 .cl-head {
+  padding: 12px 14px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.cl-player {
-  font-weight: 600;
-}
-
-.cl-badge {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: #e53935;
-  color: #fff;
-
-  &.reviewed {
-    background: #43a047;
-  }
-}
+.cl-head > div { display: grid; gap: 3px; }
+.cl-player { color: var(--text-primary); font-size: 12px; font-weight: 650; }
 
 .cl-body {
-  font-size: 13px;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 10px;
   display: grid;
-  gap: 2px;
-  margin-bottom: 8px;
-}
-
-.cl-actions {
-  display: flex;
-  align-items: center;
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
+.cl-body div { display: grid; gap: 3px; }
+.cl-body dt { color: var(--text-tertiary); }
+.cl-body dd { margin: 0; color: var(--text-secondary); }
+.cl-note-saved { grid-column: 1 / -1; }
 
-.cl-note {
-  flex: 1;
+.cl-actions {
+  padding: 12px 14px;
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+.cl-actions .operation-dialog__field { flex: 1; }
+
+@media (max-width: 640px) {
+  .cl-body { grid-template-columns: 1fr; }
+  .cl-actions { align-items: stretch; flex-direction: column; }
 }

@@ -1,13 +1,10 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { WebsocketService } from 'src/app/services/websocket.service';
 import { BalanceEntry } from 'src/app/types/responses';
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
 
@@ -19,15 +16,18 @@ export interface EconomyDialogData {
     selector: 'app-economy-dialog',
     templateUrl: './economy-dialog.component.html',
     styleUrls: ['./economy-dialog.component.scss'],
-    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatFormField, MatLabel, MatInput, FormsModule, MatButton, MatIcon, MatIconButton, MatDialogActions]
+    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, MatIcon, MatDialogActions]
 })
 export class EconomyDialogComponent implements OnInit, OnDestroy {
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
   balances: BalanceEntry[] = [];
   loading = true;
+  errorMessage: string | null = null;
   filter = '';
   editDrafts: { [steamId: string]: number } = {};
 
-  private subscription?: Subscription;
+  private readonly subscriptions = new Subscription();
 
   constructor(
     public dialogRef: MatDialogRef<EconomyDialogComponent>,
@@ -36,15 +36,22 @@ export class EconomyDialogComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.subscription = this.websocketService.onGetBalances.subscribe(balances => {
+    this.subscriptions.add(this.websocketService.onGetBalances.subscribe(balances => {
       this.balances = balances;
       this.loading = false;
-    });
+      this.errorMessage = null;
+      this.changeDetector.detectChanges();
+    }));
+    this.subscriptions.add(this.websocketService.internalServerError.subscribe(() => {
+      this.loading = false;
+      this.errorMessage = 'A economia não está disponível neste servidor.';
+      this.changeDetector.detectChanges();
+    }));
     this.refresh();
   }
 
   ngOnDestroy(): void {
-    this.subscription?.unsubscribe();
+    this.subscriptions.unsubscribe();
   }
 
   get filteredBalances(): BalanceEntry[] {
@@ -56,6 +63,7 @@ export class EconomyDialogComponent implements OnInit, OnDestroy {
 
   refresh(): void {
     this.loading = true;
+    this.errorMessage = null;
     this.websocketService.getBalances();
   }
 

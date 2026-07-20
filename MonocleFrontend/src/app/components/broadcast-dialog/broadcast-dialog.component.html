@@ -1,24 +1,26 @@
-<h2 mat-dialog-title>Broadcast Message</h2>
-<mat-dialog-content>
-  <mat-form-field appearance="fill" class="full-width">
-    <mat-label>Message</mat-label>
-    <textarea matInput [(ngModel)]="message" rows="3"></textarea>
-  </mat-form-field>
+<header mat-dialog-title class="operation-dialog__header">
+  <div><span class="section-eyebrow">Comunicação</span><h2>Transmitir mensagem</h2><p>Envie um aviso global ou uma mensagem privada.</p></div>
+  <button class="icon-button" type="button" aria-label="Fechar transmissão" (click)="onNoClick()"><mat-icon>close</mat-icon></button>
+</header>
+<mat-dialog-content class="operation-dialog__content">
+  <div class="operation-dialog__form">
+    <label class="operation-dialog__field">
+      <span>Mensagem</span>
+      <textarea class="operation-dialog__textarea" [(ngModel)]="message" maxlength="280" placeholder="Digite o aviso que será exibido no servidor"></textarea>
+    </label>
 
-  <mat-form-field appearance="fill" class="full-width">
-    <mat-label>Target</mat-label>
-    <mat-select [(ngModel)]="targetPlayerId">
-      <mat-option [value]="'all'">All Players (Global)</mat-option>
-      <mat-divider></mat-divider>
+    <label class="operation-dialog__field">
+      <span>Destinatário</span>
+      <select class="operation-dialog__select" [(ngModel)]="targetPlayerId">
+        <option value="all">Todos os jogadores</option>
       @for (p of data.players; track p) {
-        <mat-option [value]="p.id">
-          {{p.name}} (Private)
-        </mat-option>
+          <option [value]="p.id">{{ p.name }} · mensagem privada</option>
       }
-    </mat-select>
-  </mat-form-field>
+      </select>
+    </label>
+  </div>
 </mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button mat-button (click)="onNoClick()">Cancel</button>
-  <button mat-raised-button color="accent" (click)="send()" [disabled]="!message">Send</button>
+<mat-dialog-actions class="operation-dialog__actions" align="end">
+  <button class="button button--secondary" type="button" (click)="onNoClick()">Cancelar</button>
+  <button class="button button--primary" type="button" (click)="send()" [disabled]="!message.trim()"><mat-icon>campaign</mat-icon>Transmitir</button>
 </mat-dialog-actions>

@@ -1,57 +1,49 @@
-<h2 mat-dialog-title>Combat Log — casos suspeitos</h2>
+<header mat-dialog-title class="operation-dialog__header">
+  <div><span class="section-eyebrow">Incidentes</span><h2>Casos de combat log</h2><p>Desconexões suspeitas após confrontos PvP.</p></div>
+  <button class="icon-button" type="button" aria-label="Fechar casos de combat log" (click)="onClose()"><mat-icon>close</mat-icon></button>
+</header>
 
-<mat-dialog-content>
-  <div class="cl-filters">
-    <mat-form-field appearance="outline">
-      <mat-label>Filtrar por jogador (SteamID)</mat-label>
-      <input matInput [(ngModel)]="filterPlayer" (keyup.enter)="refresh()" placeholder="Opcional">
-    </mat-form-field>
-    <button mat-raised-button color="primary" (click)="refresh()">
+<mat-dialog-content class="operation-dialog__content">
+  <form class="operation-dialog__toolbar" (ngSubmit)="refresh()">
+    <label class="operation-dialog__field">
+      <span>Jogador ou SteamID</span>
+      <input class="operation-dialog__input" name="combatFilter" [(ngModel)]="filterPlayer" placeholder="Filtrar casos">
+    </label>
+    <button class="button button--secondary" type="submit">
       <mat-icon>refresh</mat-icon> Atualizar
     </button>
-  </div>
+  </form>
 
   @if (loading) {
-    <div class="cl-msg">Carregando…</div>
-  }
-  @if (!loading && entries.length === 0) {
-    <div class="cl-msg">Nenhum caso registrado.</div>
-  }
-
-  @for (entry of entries; track entry) {
-    <div class="cl-card" [class.reviewed]="entry.reviewed">
-      <div class="cl-head">
-        <span class="cl-player">{{ entry.playerName || entry.playerId }}</span>
-        @if (!entry.reviewed) {
-          <span class="cl-badge">Pendente</span>
-        }
-        @if (entry.reviewed) {
-          <span class="cl-badge reviewed">Revisado</span>
-        }
-      </div>
-      <div class="cl-body">
-        <div><strong>Oponente:</strong> {{ entry.opponentName || entry.opponentId || '—' }}</div>
-        <div><strong>Último dano PvP:</strong> {{ entry.lastPvpDamageAt }}</div>
-        <div><strong>Desconectou:</strong> {{ entry.disconnectedAt }}</div>
-        @if (entry.staffNote) {
-          <div><strong>Nota:</strong> {{ entry.staffNote }}</div>
-        }
-      </div>
-      @if (!entry.reviewed) {
-        <div class="cl-actions">
-          <mat-form-field appearance="outline" class="cl-note">
-            <mat-label>Decisão / nota da staff</mat-label>
-            <input matInput [(ngModel)]="noteDrafts[entry.id]" placeholder="Opcional">
-          </mat-form-field>
-          <button mat-raised-button color="accent" (click)="markReviewed(entry)">
-            <mat-icon>done</mat-icon> Marcar como revisado
-          </button>
-        </div>
+    <div class="operation-dialog__state"><span class="button-spinner"></span><strong>Carregando incidentes…</strong></div>
+  } @else if (entries.length === 0) {
+    <div class="operation-dialog__state"><mat-icon>verified_user</mat-icon><strong>Nenhum caso pendente</strong><span>O servidor não registrou desconexões suspeitas.</span></div>
+  } @else {
+    <div class="cl-list">
+      @for (entry of entries; track entry.id) {
+        <article class="cl-card" [class.reviewed]="entry.reviewed">
+          <header class="cl-head">
+            <div><span class="section-eyebrow">Jogador</span><strong class="cl-player">{{ entry.playerName || entry.playerId }}</strong></div>
+            <span class="badge" [class.badge--warning]="!entry.reviewed">{{ entry.reviewed ? 'Revisado' : 'Pendente' }}</span>
+          </header>
+          <dl class="cl-body">
+            <div><dt>Oponente</dt><dd>{{ entry.opponentName || entry.opponentId || '—' }}</dd></div>
+            <div><dt>Último dano PvP</dt><dd>{{ entry.lastPvpDamageAt | date:'dd/MM HH:mm:ss' }}</dd></div>
+            <div><dt>Desconexão</dt><dd>{{ entry.disconnectedAt | date:'dd/MM HH:mm:ss' }}</dd></div>
+            @if (entry.staffNote) { <div class="cl-note-saved"><dt>Nota da equipe</dt><dd>{{ entry.staffNote }}</dd></div> }
+          </dl>
+          @if (!entry.reviewed) {
+            <div class="cl-actions">
+              <label class="operation-dialog__field"><span>Decisão ou nota da equipe</span><input class="operation-dialog__input" [(ngModel)]="noteDrafts[entry.id]" placeholder="Contexto opcional"></label>
+              <button class="button button--primary" type="button" (click)="markReviewed(entry)"><mat-icon>done</mat-icon>Marcar como revisado</button>
+            </div>
+          }
+        </article>
       }
     </div>
   }
 </mat-dialog-content>
 
-<mat-dialog-actions align="end">
-  <button mat-button (click)="onClose()">Fechar</button>
+<mat-dialog-actions class="operation-dialog__actions" align="end">
+  <button class="button button--secondary" type="button" (click)="onClose()">Fechar</button>
 </mat-dialog-actions>

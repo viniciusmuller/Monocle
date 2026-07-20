@@ -1,31 +1,28 @@
-<h2 mat-dialog-title>Audit Log</h2>
+<header mat-dialog-title class="operation-dialog__header">
+  <div><span class="section-eyebrow">Segurança</span><h2>Registro de auditoria</h2><p>Ações administrativas executadas no servidor.</p></div>
+  <button class="icon-button" type="button" aria-label="Fechar auditoria" (click)="onClose()"><mat-icon>close</mat-icon></button>
+</header>
 
-<mat-dialog-content>
-  <div class="audit-filters">
-    <mat-form-field appearance="outline">
-      <mat-label>Filtrar por jogador (SteamID)</mat-label>
-      <input matInput [(ngModel)]="filterTarget" (keyup.enter)="refresh()" placeholder="Opcional">
-    </mat-form-field>
-    <button mat-raised-button color="primary" (click)="refresh()">
+<mat-dialog-content class="operation-dialog__content">
+  <form class="operation-dialog__toolbar" (ngSubmit)="refresh()">
+    <label class="operation-dialog__field">
+      <span>Jogador ou SteamID</span>
+      <input class="operation-dialog__input" name="auditFilter" [(ngModel)]="filterTarget" placeholder="Filtrar registros">
+    </label>
+    <button class="button button--secondary" type="submit">
       <mat-icon>refresh</mat-icon> Atualizar
     </button>
-  </div>
+  </form>
 
   @if (loading) {
-    <div class="audit-loading">Carregando…</div>
-  }
-
-  @if (!loading && entries.length === 0) {
-    <div class="audit-empty">
-      Nenhuma ação registrada.
-    </div>
-  }
-
-  @if (!loading && entries.length > 0) {
-    <table class="audit-table">
+    <div class="operation-dialog__state"><span class="button-spinner"></span><strong>Carregando auditoria…</strong></div>
+  } @else if (entries.length === 0) {
+    <div class="operation-dialog__state"><mat-icon>history_toggle_off</mat-icon><strong>Nenhuma ação registrada</strong><span>Novas ações administrativas aparecerão aqui.</span></div>
+  } @else {
+    <div class="operation-dialog__table-wrap"><table class="operation-dialog__table">
       <thead>
         <tr>
-          <th>Quando (UTC)</th>
+          <th>Data e hora</th>
           <th>Admin</th>
           <th>Ação</th>
           <th>Alvo</th>
@@ -35,18 +32,18 @@
       <tbody>
         @for (entry of entries; track entry) {
           <tr>
-            <td>{{ entry.timestamp }}</td>
+            <td>{{ entry.timestamp | date:'dd/MM/yyyy HH:mm':'UTC' }}</td>
             <td>{{ entry.adminUser }}</td>
             <td>{{ entry.action }}</td>
             <td>{{ entry.targetPlayer || '—' }}</td>
-            <td class="audit-params">{{ entry.params || '—' }}</td>
+            <td class="operation-dialog__mono">{{ entry.params || '—' }}</td>
           </tr>
         }
       </tbody>
-    </table>
+    </table></div>
   }
 </mat-dialog-content>
 
-<mat-dialog-actions align="end">
-  <button mat-button (click)="onClose()">Fechar</button>
+<mat-dialog-actions class="operation-dialog__actions" align="end">
+  <button class="button button--secondary" type="button" (click)="onClose()">Fechar</button>
 </mat-dialog-actions>

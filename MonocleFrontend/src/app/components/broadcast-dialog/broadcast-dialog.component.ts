@@ -3,13 +3,8 @@ import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDia
 import { WebsocketService } from 'src/app/services/websocket.service';
 import { Player } from 'src/app/types/models';
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import { MatSelect, MatOption } from '@angular/material/select';
-import { MatDivider } from '@angular/material/list';
-
-import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 export interface BroadcastDialogData {
   players: Player[];
@@ -19,11 +14,11 @@ export interface BroadcastDialogData {
     selector: 'app-broadcast-dialog',
     templateUrl: './broadcast-dialog.component.html',
     styleUrls: ['./broadcast-dialog.component.scss'],
-    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatDivider, MatDialogActions, MatButton]
+    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, FormsModule, MatIcon, MatDialogActions]
 })
 export class BroadcastDialogComponent implements OnInit {
   message: string = '';
-  targetPlayerId: string | null = null; // null means global broadcast
+  targetPlayerId = 'all';
 
   constructor(
     public dialogRef: MatDialogRef<BroadcastDialogComponent>,
