@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthenticationRequest } from '../types/requests';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-login-component',
@@ -15,12 +16,14 @@ export class LoginComponentComponent implements OnInit {
   constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit(): void {
+    // Connection fields default from environment config; credentials always start empty
+    // so no secret is ever baked into the shipped bundle.
     this.loginForm = this.formBuilder.group({
-      host: ['92.113.38.119', [Validators.required]],
-      port: [55554, [Validators.required]],
-      username: ['codando', [Validators.required]],
-      password: ['Senha!01', [Validators.required]],
-      ssl: false,
+      host: [environment.defaultHost, [Validators.required]],
+      port: [environment.defaultPort, [Validators.required]],
+      username: ['', [Validators.required]],
+      password: ['', [Validators.required]],
+      ssl: environment.defaultSsl,
     })
   }
 

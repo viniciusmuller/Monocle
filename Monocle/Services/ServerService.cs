@@ -12,15 +12,18 @@ using SDG.Unturned;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Monocle.Services
 {
     internal class ServerService
     {
         WebSocketServer? SocketServer { get; set; }
-        Dictionary<Guid, (IWebSocketConnection, AuthorizedUser)> LoggedInUsers { get; set; }
+        Dictionary<Guid, UserSession> LoggedInUsers { get; set; }
         MonocleConfiguration Config { get; set; }
         UnturnedService UnturnedService { get; set; }
+        LoginAttemptTracker LoginAttempts { get; set; }
 
         JsonSerializerSettings SerializationSettings;
 
@@ -29,6 +32,7 @@ namespace Monocle.Services
             Config = config;
             LoggedInUsers = new();
             UnturnedService = unturnedService;
+            LoginAttempts = new LoginAttemptTracker(config.MaxFailedLoginAttempts, config.LoginLockoutSeconds);
 
             SerializationSettings = new JsonSerializerSettings
             {
@@ -55,8 +59,24 @@ namespace Monocle.Services
 
         private WebSocketServer ConfigureServer()
         {
-            var url = $"ws://{Config.BindAddress}:{Config.ListenPort}";
+            var scheme = Config.UseSsl ? "wss" : "ws";
+            var url = $"{scheme}://{Config.BindAddress}:{Config.ListenPort}";
             var server = new WebSocketServer(url);
+
+            if (Config.UseSsl)
+            {
+                if (string.IsNullOrEmpty(Config.CertificatePath))
+                {
+                    throw new InvalidOperationException(
+                        "UseSsl is enabled but CertificatePath is not set. Provide a .pfx certificate or disable UseSsl.");
+                }
+
+                // Fleck serves wss:// when given a certificate. The .pfx bundles the private
+                // key, so it (and its password) must stay out of source control.
+                server.Certificate = new X509Certificate2(Config.CertificatePath, Config.CertificatePassword);
+                server.EnabledSslProtocols = SslProtocols.Tls12;
+            }
+
             Logger.Log($"Starting WebSocket server at {url}");
             return server;
         }
@@ -105,10 +125,10 @@ namespace Monocle.Services
 
         void BroadcastEvent<T>(ServerMessage<T> message)
         {
-            foreach (var (socket, _) in LoggedInUsers.Values)
+            var payload = JsonConvert.SerializeObject(message, SerializationSettings);
+            foreach (var session in LoggedInUsers.Values)
             {
-                var payload = JsonConvert.SerializeObject(message, SerializationSettings);
-                socket.Send(payload);
+                session.Connection.Send(payload);
             }
         }
 
@@ -121,10 +141,9 @@ namespace Monocle.Services
         {
             Logger.Log($"Closed connection from {socket.ConnectionInfo.Host}");
 
-            if (LoggedInUsers.ContainsKey(socket.ConnectionInfo.Id))
+            if (LoggedInUsers.TryGetValue(socket.ConnectionInfo.Id, out var session))
             {
-                var (_, user) = LoggedInUsers[socket.ConnectionInfo.Id];
-                Logger.Log($"User {user.Username} logged off");
+                Logger.Log($"User {session.User.Username} logged off");
                 LoggedInUsers.Remove(socket.ConnectionInfo.Id);
             }
         }
@@ -135,7 +154,16 @@ namespace Monocle.Services
             var type = GetRequestType(payload) ?? RequestType.Unknown;
             if (isAuthenticated)
             {
-                var (_, user) = session;
+                // Expire long-lived sessions: force the client to re-authenticate.
+                if (session!.IsExpired(Config.SessionTimeoutMinutes))
+                {
+                    Logger.Log($"Session for {session.User.Username} expired; requiring re-login");
+                    LoggedInUsers.Remove(socket.ConnectionInfo.Id);
+                    socket.Close();
+                    return;
+                }
+
+                var user = session.User;
 
                 // Authorization is enforced on the server: the frontend only hides controls,
                 // so a forged frame from a lower-privileged session must be rejected here.
@@ -159,18 +187,30 @@ namespace Monocle.Services
             }
             else
             {
+                var ip = socket.ConnectionInfo.ClientIpAddress;
+
+                if (LoginAttempts.IsLockedOut(ip))
+                {
+                    Logger.Log($"Rejected login from locked-out IP {ip}");
+                    socket.Close();
+                    return;
+                }
+
                 var loginPayload = JsonConvert.DeserializeObject<LoginRequest>(payload, SerializationSettings);
                 var user = Authenticate(loginPayload);
                 if (user != null)
                 {
+                    LoginAttempts.RegisterSuccess(ip);
                     var model = new SuccesfulAuthResponse(user.Type);
                     var response = BuildMessage(ServerMessageType.SuccessfulLogin, model);
                     SendMessage(socket, response);
-                    Logger.Log($"Host {socket.ConnectionInfo.Host} logged in as {user.Username}");
-                    LoggedInUsers[socket.ConnectionInfo.Id] = (socket, user);
+                    // Never log the password; the username and role are enough for an audit trail.
+                    Logger.Log($"Host {socket.ConnectionInfo.Host} logged in as {user.Username} ({user.Type})");
+                    LoggedInUsers[socket.ConnectionInfo.Id] = new UserSession(socket, user);
                 }
                 else
                 {
+                    LoginAttempts.RegisterFailure(ip);
                     // We don't send an error message because the socket closes before it receives the message
                     socket.Close();
                 }
@@ -179,9 +219,9 @@ namespace Monocle.Services
 
         private void GotScreenshot(string playerId, Guid socketId, byte[] jpg)
         {
-            if (LoggedInUsers.TryGetValue(socketId, out var tuple))
+            if (LoggedInUsers.TryGetValue(socketId, out var session))
             {
-                var (socket, _) = tuple;
+                var socket = session.Connection;
                 var message = BuildMessage(ServerMessageType.PlayerScreenshot, new PlayerScreenshotResponse
                 {
                     PlayerId = playerId,

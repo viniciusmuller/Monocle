@@ -15,6 +15,19 @@ namespace Monocle.Config
         public List<AuthorizedUser> AuthorizedUsers { get; set; } = null!;
         public int MaxFailedLoginAttempts { get; set; }
 
+        // TLS: when enabled the server listens on wss:// and requires a PKCS#12 (.pfx)
+        // certificate. Keep the .pfx and its password out of source control.
+        public bool UseSsl { get; set; }
+        public string? CertificatePath { get; set; }
+        public string? CertificatePassword { get; set; }
+
+        // Lock a client IP out of logging in after MaxFailedLoginAttempts failures,
+        // for this many seconds. 0 disables the lockout (attempts are still counted/logged).
+        public int LoginLockoutSeconds { get; set; }
+
+        // Force re-authentication after a session has been open this long. 0 = never expire.
+        public int SessionTimeoutMinutes { get; set; }
+
         public void LoadDefaults()
         {
             var defaultAdmin = new AuthorizedUser()
@@ -28,6 +41,12 @@ namespace Monocle.Config
             BindAddress = "127.0.0.1";
             AuthorizedUsers = new List<AuthorizedUser>() { defaultAdmin };
             MaxFailedLoginAttempts = 5;
+
+            UseSsl = false;
+            CertificatePath = null;
+            CertificatePassword = null;
+            LoginLockoutSeconds = 300;
+            SessionTimeoutMinutes = 720;
         }
     }
 

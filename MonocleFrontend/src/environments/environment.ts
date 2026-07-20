@@ -3,7 +3,12 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false
+  production: false,
+  // Convenience defaults for the login form's connection fields (NOT credentials).
+  // Username/password are never pre-filled. Override per-deployment as needed.
+  defaultHost: '',
+  defaultPort: 55554,
+  defaultSsl: false,
 };
 
 /*
