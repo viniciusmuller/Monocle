@@ -37,6 +37,8 @@ namespace Monocle.Api
         MarkCombatLogReviewed,
         GetPlayerHistory,
         SetPlayerNote,
+        GetBalances,
+        SetPlayerBalance,
     }
 
     internal class LoginRequest
@@ -155,6 +157,17 @@ namespace Monocle.Api
     {
         public string? PlayerId { get; set; }
         public string? Notes { get; set; }
+    }
+
+    internal class GetBalancesRequest
+    {
+        public int Limit { get; set; } = 100;
+    }
+
+    internal class SetPlayerBalanceRequest
+    {
+        public string? PlayerId { get; set; }   // SteamID
+        public decimal Amount { get; set; }      // absolute new balance
     }
 
     internal class BaseRequest<T>

@@ -13,6 +13,7 @@ import { MatSnackBar, _SnackBarContainer } from '@angular/material/snack-bar';
 import { BroadcastDialogComponent } from '../components/broadcast-dialog/broadcast-dialog.component';
 import { AuditLogDialogComponent } from '../components/audit-log-dialog/audit-log-dialog.component';
 import { CombatLogDialogComponent } from '../components/combat-log-dialog/combat-log-dialog.component';
+import { EconomyDialogComponent } from '../components/economy-dialog/economy-dialog.component';
 
 @Component({
   selector: 'app-server-dashboard',
@@ -195,6 +196,14 @@ export class ServerDashboardComponent implements OnInit {
     this.screenshotDialog.open(CombatLogDialogComponent, {
       width: '900px',
       maxHeight: '85vh',
+    });
+  }
+
+  openEconomyDialog() {
+    this.screenshotDialog.open(EconomyDialogComponent, {
+      width: '900px',
+      maxHeight: '85vh',
+      data: { canEdit: this.userCanAdminister() },
     });
   }
 

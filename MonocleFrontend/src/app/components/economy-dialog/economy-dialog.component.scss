@@ -1,0 +1,50 @@
+.eco-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.eco-msg {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--color-text-secondary, #888);
+}
+
+.eco-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th,
+  td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  }
+
+  th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.eco-mono {
+  font-family: monospace;
+}
+
+.eco-balance {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.eco-edit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    width: 100px;
+    padding: 4px 6px;
+  }
+}

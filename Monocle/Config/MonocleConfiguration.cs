@@ -54,6 +54,9 @@ namespace Monocle.Config
         public bool DiscordNotifyServerStatus { get; set; }
         public bool DiscordNotifyAdminActions { get; set; }
 
+        // Economy panel: reads/edits the server's existing Uconomy MySQL table.
+        public UconomyConfiguration Uconomy { get; set; } = null!;
+
         public void LoadDefaults()
         {
             var defaultAdmin = new AuthorizedUser()
@@ -83,6 +86,7 @@ namespace Monocle.Config
             DiscordNotifyCombatLog = true;
             DiscordNotifyServerStatus = true;
             DiscordNotifyAdminActions = false;
+            Uconomy = new UconomyConfiguration();
         }
     }
 
@@ -101,6 +105,34 @@ namespace Monocle.Config
         public string Database { get; set; } = "unturned";
         public string User { get; set; } = "";
         public string Password { get; set; } = "";
+
+        public string BuildConnectionString()
+        {
+            var builder = new MySqlConnector.MySqlConnectionStringBuilder
+            {
+                Server = Host,
+                Port = Port,
+                Database = Database,
+                UserID = User,
+                Password = Password,
+            };
+            return builder.ConnectionString;
+        }
+    }
+
+    // Points at the server's existing Uconomy database. Table/column names are
+    // configurable because Uconomy setups vary. Defaults match the standard schema.
+    public class UconomyConfiguration
+    {
+        public bool Enabled { get; set; } = false;
+        public string Host { get; set; } = "127.0.0.1";
+        public uint Port { get; set; } = 3306;
+        public string Database { get; set; } = "unturned";
+        public string User { get; set; } = "";
+        public string Password { get; set; } = "";
+        public string Table { get; set; } = "uconomy";
+        public string SteamIdColumn { get; set; } = "steamId";
+        public string BalanceColumn { get; set; } = "balance";
 
         public string BuildConnectionString()
         {

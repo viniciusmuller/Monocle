@@ -32,6 +32,7 @@ namespace Monocle.Services
         RaidDetectionService RaidDetection { get; set; }
         DiscordWebhookService Discord { get; set; }
         PlayerHistoryService PlayerHistory { get; set; }
+        EconomyService Economy { get; set; }
 
         JsonSerializerSettings SerializationSettings;
 
@@ -47,6 +48,7 @@ namespace Monocle.Services
             RaidDetection = new RaidDetectionService(config.RaidDetectionEnabled, config.RaidAlertCooldownSeconds);
             Discord = new DiscordWebhookService(config);
             PlayerHistory = new PlayerHistoryService(Persistence.PlayerHistory());
+            Economy = new EconomyService(config.Uconomy);
 
             SerializationSettings = new JsonSerializerSettings
             {
@@ -503,6 +505,20 @@ namespace Monocle.Services
                         var updated = PlayerHistory.Get(noteReq.Data.PlayerId);
                         BuildMessageAndSend(socket, ServerMessageType.PlayerHistory, updated);
                     }
+                    return;
+                case RequestType.GetBalances:
+                    var balancesReq = DeserializeRequest<GetBalancesRequest>(payload);
+                    var balances = Economy.GetTopBalances(balancesReq?.Data?.Limit ?? 100);
+                    BuildMessageAndSend(socket, ServerMessageType.Balances, balances);
+                    return;
+                case RequestType.SetPlayerBalance:
+                    var balReq = DeserializeRequest<SetPlayerBalanceRequest>(payload);
+                    if (balReq?.Data?.PlayerId != null)
+                    {
+                        Economy.SetBalance(balReq.Data.PlayerId, balReq.Data.Amount);
+                    }
+                    // Return the refreshed ranking so the panel updates.
+                    BuildMessageAndSend(socket, ServerMessageType.Balances, Economy.GetTopBalances(100));
                     return;
                 case RequestType.Unknown:
                     BuildMessageAndSend(socket, ServerMessageType.InvalidRequestType, "The request type was not provided or invalid");

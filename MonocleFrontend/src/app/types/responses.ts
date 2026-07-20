@@ -18,6 +18,12 @@ export interface AuditEntry {
     params?: string;         // raw JSON of the request data
 }
 
+export interface BalanceEntry {
+    steamId: string;
+    balance: number;
+    name?: string;
+}
+
 export interface RaidAlert {
     playerId: string;
     playerName: string;

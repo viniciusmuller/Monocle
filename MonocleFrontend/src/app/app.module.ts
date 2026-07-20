@@ -45,6 +45,7 @@ import { BroadcastDialogComponent } from './components/broadcast-dialog/broadcas
 import { SpawnVehicleDialogComponent } from './components/spawn-vehicle-dialog/spawn-vehicle-dialog.component';
 import { AuditLogDialogComponent } from './components/audit-log-dialog/audit-log-dialog.component';
 import { CombatLogDialogComponent } from './components/combat-log-dialog/combat-log-dialog.component';
+import { EconomyDialogComponent } from './components/economy-dialog/economy-dialog.component';
 
 // Pipes
 import { TimeAgoPipe } from './pipes/time-ago.pipe';
@@ -78,6 +79,7 @@ import { WebsocketService } from './services/websocket.service';
     SpawnVehicleDialogComponent,
     AuditLogDialogComponent,
     CombatLogDialogComponent,
+    EconomyDialogComponent,
     TimeAgoPipe,
   ],
   imports: [

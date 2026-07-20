@@ -24,6 +24,7 @@ namespace Monocle.Api
         AuditLog,
         CombatLog,
         PlayerHistory,
+        Balances,
 
         // Events
         OnPlayerDeath,

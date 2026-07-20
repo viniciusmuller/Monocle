@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { ServerMessage, ServerMessageType } from 'src/app/types/server';
 import { Barricade, Item, ItemAssetInfo, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle, VehicleAssetInfo } from 'src/app/types/models';
-import { AuditEntry, CombatLogEvent, PlayerRecord, PlayerScreenshotResponse, RaidAlert, SuccesfulAuthenticationResponse } from '../types/responses';
+import { AuditEntry, BalanceEntry, CombatLogEvent, PlayerRecord, PlayerScreenshotResponse, RaidAlert, SuccesfulAuthenticationResponse } from '../types/responses';
 import { RequestType } from '../types/requests';
 import { InternalServerError, UnauthorizedError, UserNotFoundError } from '../types/errors';
 
@@ -32,6 +32,7 @@ export class WebsocketService {
   public onGetAuditLog: Subject<AuditEntry[]> = new Subject();
   public onGetCombatLog: Subject<CombatLogEvent[]> = new Subject();
   public onGetPlayerHistory: Subject<PlayerRecord | null> = new Subject();
+  public onGetBalances: Subject<BalanceEntry[]> = new Subject();
 
   // Events
   public onPlayerMessage: Subject<PlayerMessage> = new Subject();
@@ -98,6 +99,9 @@ export class WebsocketService {
 
       case ServerMessageType.PlayerHistory:
         return this.onGetPlayerHistory.next(message.data as PlayerRecord | null);
+
+      case ServerMessageType.Balances:
+        return this.onGetBalances.next(message.data as BalanceEntry[]);
 
       // Events
       case ServerMessageType.OnPlayerMessage:
@@ -233,6 +237,14 @@ export class WebsocketService {
 
   public setPlayerNote(playerId: string, notes: string) {
     this.sendRequestType(RequestType.SetPlayerNote, { playerId, notes });
+  }
+
+  public getBalances(limit: number = 100) {
+    this.sendRequestType(RequestType.GetBalances, { limit });
+  }
+
+  public setPlayerBalance(playerId: string, amount: number) {
+    this.sendRequestType(RequestType.SetPlayerBalance, { playerId, amount });
   }
 
   private sendRequestType<T>(type: RequestType, data: T) {

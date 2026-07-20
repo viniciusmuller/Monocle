@@ -1,0 +1,48 @@
+<h2 mat-dialog-title>Economia (Uconomy)</h2>
+
+<mat-dialog-content>
+  <div class="eco-filters">
+    <mat-form-field appearance="outline">
+      <mat-label>Filtrar (SteamID ou nome)</mat-label>
+      <input matInput [(ngModel)]="filter" placeholder="Opcional">
+    </mat-form-field>
+    <button mat-raised-button color="primary" (click)="refresh()">
+      <mat-icon>refresh</mat-icon> Atualizar
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="eco-msg">Carregando…</div>
+  <div *ngIf="!loading && balances.length === 0" class="eco-msg">
+    Nenhum saldo (economia desabilitada ou tabela vazia).
+  </div>
+
+  <table *ngIf="!loading && balances.length > 0" class="eco-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>SteamID</th>
+        <th>Nome</th>
+        <th>Saldo</th>
+        <th *ngIf="data.canEdit">Ajustar</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let entry of filteredBalances; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td class="eco-mono">{{ entry.steamId }}</td>
+        <td>{{ entry.name || '—' }}</td>
+        <td class="eco-balance">{{ entry.balance }}</td>
+        <td *ngIf="data.canEdit" class="eco-edit">
+          <input type="number" [(ngModel)]="editDrafts[entry.steamId]" [placeholder]="entry.balance">
+          <button mat-icon-button color="accent" (click)="save(entry)" title="Salvar novo saldo">
+            <mat-icon>save</mat-icon>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onClose()">Fechar</button>
+</mat-dialog-actions>

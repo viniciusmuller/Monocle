@@ -50,6 +50,7 @@ namespace Monocle.Api
             { RequestType.MarkCombatLogReviewed, Capability.Moderate },
             { RequestType.GetPlayerHistory, Capability.Read },
             { RequestType.SetPlayerNote, Capability.Moderate },
+            { RequestType.GetBalances, Capability.Moderate },
 
             // Administer
             { RequestType.GivePlayerItem, Capability.Administer },
@@ -90,6 +91,7 @@ namespace Monocle.Api
             RequestType.DestroyItem,
             RequestType.SetServerTime,
             RequestType.PlayerScreenshot,
+            RequestType.SetPlayerBalance,
         };
 
         public static bool IsAuditable(RequestType type) => Auditable.Contains(type);
