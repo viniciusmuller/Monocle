@@ -48,7 +48,7 @@ export class ServerDashboardComponent {
     }
     if (action === 'incidents') {
       this.activeSection.set(action);
-      this.facade.openCombatLogDialog();
+      document.getElementById('incidents')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
 
