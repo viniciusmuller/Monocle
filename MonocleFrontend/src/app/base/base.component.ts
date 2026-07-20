@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Barricade, Base, Item, Structure } from '../types/models';
 
-import { MatCard, MatCardTitle, MatCardSubtitle, MatCardContent } from '@angular/material/card';
 import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
 import { BarricadeComponent } from '../barricade/barricade.component';
 import { StructureComponent } from '../structure/structure.component';
@@ -10,7 +9,7 @@ import { StructureComponent } from '../structure/structure.component';
     selector: 'app-base',
     templateUrl: './base.component.html',
     styleUrls: ['./base.component.scss'],
-    imports: [MatCard, MatCardTitle, MatCardSubtitle, MatCardContent, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, BarricadeComponent, StructureComponent]
+    imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, BarricadeComponent, StructureComponent]
 })
 export class BaseComponent implements OnInit {
   @Input() base?: Base;

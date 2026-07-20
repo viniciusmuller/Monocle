@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { Item, Player, PlayerId, ServerInfo } from '../types/models';
@@ -7,14 +7,8 @@ import { WebsocketService } from '../services/websocket.service';
 import { GiftItemsDialogComponent } from '../components/gift-items-dialog/gift-items-dialog.component';
 import { TeleportDialogComponent } from '../components/teleport-dialog/teleport-dialog.component';
 import { SpawnVehicleDialogComponent } from '../components/spawn-vehicle-dialog/spawn-vehicle-dialog.component';
-import { MatCard, MatCardTitle, MatCardContent, MatCardSubtitle } from '@angular/material/card';
-
-import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatDivider } from '@angular/material/list';
 import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
 import { PlayerInventoryComponent } from '../player-inventory/player-inventory.component';
 import { PlayerEquipmentComponent } from '../player-equipment/player-equipment.component';
@@ -24,9 +18,11 @@ import { TimeAgoPipe } from '../pipes/time-ago.pipe';
     selector: 'app-player',
     templateUrl: './player.component.html',
     styleUrls: ['./player.component.scss'],
-    imports: [MatCard, MatCardTitle, MatCardContent, MatCardSubtitle, MatButton, MatIcon, MatDivider, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatFormField, MatLabel, MatInput, FormsModule, PlayerInventoryComponent, PlayerEquipmentComponent, TimeAgoPipe]
+    imports: [MatIcon, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, FormsModule, PlayerInventoryComponent, PlayerEquipmentComponent, TimeAgoPipe]
 })
 export class PlayerComponent implements OnInit, OnChanges, OnDestroy {
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
   @Input() player?: Player;
   @Input() userCanModerate?: boolean;
   @Input() userCanAdminister?: boolean;
@@ -52,6 +48,7 @@ export class PlayerComponent implements OnInit, OnChanges, OnDestroy {
       if (!record || record.playerId === this.player?.id) {
         this.history = record;
         this.noteDraft = record?.notes ?? '';
+        this.changeDetector.detectChanges();
       }
     });
     this.fetchHistory();
