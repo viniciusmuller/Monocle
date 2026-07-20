@@ -1,0 +1,36 @@
+# Monocle — docker-compose.
+#
+# NOTE ON ARCHITECTURE: the backend is a RocketMod *plugin* that runs INSIDE an
+# Unturned dedicated server process — it is not a standalone service and cannot be
+# containerized on its own here. See BUILD_INSTRUCTIONS.md to build/install it.
+# This compose file brings up the frontend (and, optionally, a MySQL for local
+# testing of the Uconomy economy panel).
+
+services:
+  frontend:
+    build:
+      context: ./MonocleFrontend
+    image: monocle-frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    restart: unless-stopped
+
+  # Optional local MySQL for testing the economy panel (P1.5). Not started by
+  # default: run `docker compose --profile db up` to include it. In production the
+  # panel reads the server's existing Uconomy database instead.
+  mysql:
+    image: mysql:8
+    profiles: ["db"]
+    environment:
+      MYSQL_DATABASE: "${UCONOMY_MYSQL_DATABASE:-unturned}"
+      MYSQL_USER: "${UCONOMY_MYSQL_USER:-monocle}"
+      MYSQL_PASSWORD: "${UCONOMY_MYSQL_PASSWORD:-changeme}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-changeme-root}"
+    ports:
+      - "${UCONOMY_MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

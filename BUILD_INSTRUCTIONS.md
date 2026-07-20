@@ -9,13 +9,13 @@ Após as mudanças recentes, você **DEVE** recompilar o backend C# para que as 
 ### Opção 1: Build via Linha de Comando
 
 ```bash
-cd /home/codando/projects/opensource/Monocle/Monocle
+cd Monocle
 dotnet build
 ```
 
 O arquivo compilado estará em:
 ```
-Monocle/bin/Debug/net461/Monocle.dll
+Monocle/bin/Debug/net480/Monocle.dll
 ```
 
 ### Opção 2: Build via Visual Studio / Rider
@@ -28,7 +28,7 @@ Monocle/bin/Debug/net461/Monocle.dll
 Copie o arquivo `Monocle.dll` para a pasta de plugins do servidor Unturned:
 
 ```bash
-cp Monocle/bin/Debug/net461/Monocle.dll /caminho/para/servidor/Rocket/Plugins/
+cp Monocle/bin/Debug/net480/Monocle.dll /caminho/para/servidor/Rocket/Plugins/
 ```
 
 **Reinicie o servidor Unturned** para carregar a nova versão do plugin.
@@ -40,7 +40,7 @@ cp Monocle/bin/Debug/net461/Monocle.dll /caminho/para/servidor/Rocket/Plugins/
 O frontend já está funcionando. Para desenvolvimento:
 
 ```bash
-cd /home/codando/projects/opensource/Monocle/MonocleFrontend
+cd MonocleFrontend
 npm start
 ```
 

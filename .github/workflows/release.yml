@@ -5,36 +5,58 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
+      # The backend (Monocle.dll) is NOT built here: it references the Unturned /
+      # RocketMod assemblies, which are only available inside a game install and
+      # cannot be redistributed. Build it locally and attach it to the release, or
+      # let consumers build it themselves (see BUILD_INSTRUCTIONS.md).
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '16'
+          cache: 'npm'
+          cache-dependency-path: MonocleFrontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: ./MonocleFrontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package frontend
+        working-directory: ./MonocleFrontend/dist
+        run: zip -r ../../monocle-frontend.zip monocle-frontend
+
       - name: Create Release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          release_name: Release ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
           draft: false
           prerelease: false
+          files: monocle-frontend.zip
           body: |
             ## Changes in this Release
-            
+
             See the [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details.
-            
+
             ### Installation
-            
-            **Backend (C# Plugin):**
-            1. Download `Monocle.dll` from the assets below
-            2. Place it in your Unturned server's `Rocket/Plugins` folder
-            3. Configure `Monocle.configuration.xml` in `Rocket/Plugins`
-            
-            **Frontend (Angular):**
-            1. Download `monocle-frontend.zip` from the assets below
-            2. Extract and serve using a web server
-            3. Connect to your server using the configured host and port
+
+            **Frontend (Angular):** download `monocle-frontend.zip`, extract, and serve
+            the static files (any web server, or the provided Docker image).
+
+            **Backend (C# plugin):** build `Monocle.dll` locally (see `BUILD_INSTRUCTIONS.md`),
+            place it in your Unturned server's `Rocket/Plugins` folder, copy `Fleck.dll` and
+            `Newtonsoft.Json.dll` into `Rocket/Libraries`, and configure
+            `Monocle.configuration.xml`. Restart the server.

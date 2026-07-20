@@ -2,3 +2,16 @@
 bin/
 obj/
 libraries/
+
+# Secrets / local env
+.env
+*.pfx
+
+# Frontend build output & deps
+node_modules/
+dist/
+
+# Local database files
+*.db
+*.db-shm
+*.db-wal
