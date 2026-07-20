@@ -11,36 +11,48 @@
     </button>
   </div>
 
-  <div *ngIf="loading" class="eco-msg">Carregando…</div>
-  <div *ngIf="!loading && balances.length === 0" class="eco-msg">
-    Nenhum saldo (economia desabilitada ou tabela vazia).
-  </div>
+  @if (loading) {
+    <div class="eco-msg">Carregando…</div>
+  }
+  @if (!loading && balances.length === 0) {
+    <div class="eco-msg">
+      Nenhum saldo (economia desabilitada ou tabela vazia).
+    </div>
+  }
 
-  <table *ngIf="!loading && balances.length > 0" class="eco-table">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>SteamID</th>
-        <th>Nome</th>
-        <th>Saldo</th>
-        <th *ngIf="data.canEdit">Ajustar</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let entry of filteredBalances; let i = index">
-        <td>{{ i + 1 }}</td>
-        <td class="eco-mono">{{ entry.steamId }}</td>
-        <td>{{ entry.name || '—' }}</td>
-        <td class="eco-balance">{{ entry.balance }}</td>
-        <td *ngIf="data.canEdit" class="eco-edit">
-          <input type="number" [(ngModel)]="editDrafts[entry.steamId]" [placeholder]="entry.balance">
-          <button mat-icon-button color="accent" (click)="save(entry)" title="Salvar novo saldo">
-            <mat-icon>save</mat-icon>
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  @if (!loading && balances.length > 0) {
+    <table class="eco-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>SteamID</th>
+          <th>Nome</th>
+          <th>Saldo</th>
+          @if (data.canEdit) {
+            <th>Ajustar</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of filteredBalances; track entry; let i = $index) {
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td class="eco-mono">{{ entry.steamId }}</td>
+            <td>{{ entry.name || '—' }}</td>
+            <td class="eco-balance">{{ entry.balance }}</td>
+            @if (data.canEdit) {
+              <td class="eco-edit">
+                <input type="number" [(ngModel)]="editDrafts[entry.steamId]" [placeholder]="entry.balance">
+                <button mat-icon-button color="accent" (click)="save(entry)" title="Salvar novo saldo">
+                  <mat-icon>save</mat-icon>
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

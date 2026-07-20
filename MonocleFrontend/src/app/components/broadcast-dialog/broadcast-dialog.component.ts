@@ -1,17 +1,25 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { WebsocketService } from 'src/app/services/websocket.service';
 import { Player } from 'src/app/types/models';
+import { CdkScrollable } from '@angular/cdk/scrolling';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatDivider } from '@angular/material/list';
+
+import { MatButton } from '@angular/material/button';
 
 export interface BroadcastDialogData {
   players: Player[];
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-broadcast-dialog',
-  templateUrl: './broadcast-dialog.component.html',
-  styleUrls: ['./broadcast-dialog.component.scss']
+    selector: 'app-broadcast-dialog',
+    templateUrl: './broadcast-dialog.component.html',
+    styleUrls: ['./broadcast-dialog.component.scss'],
+    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatFormField, MatLabel, MatInput, FormsModule, MatSelect, MatOption, MatDivider, MatDialogActions, MatButton]
 })
 export class BroadcastDialogComponent implements OnInit {
   message: string = '';

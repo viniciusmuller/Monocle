@@ -1,58 +1,71 @@
 <h2 mat-dialog-title>Spawn Vehicle for {{data.player.name}}</h2>
 <mat-dialog-content>
-    <div *ngIf="loading" style="text-align: center; padding: 20px;">
-        <mat-spinner diameter="40"></mat-spinner>
-        <p>Loading vehicles...</p>
+  @if (loading) {
+    <div style="text-align: center; padding: 20px;">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading vehicles...</p>
     </div>
+  }
 
-    <div *ngIf="!loading">
-        <!-- Target Player Selector -->
-        <mat-form-field appearance="fill" class="full-width">
-            <mat-label>Spawn vehicle for</mat-label>
-            <mat-select [(ngModel)]="targetPlayerId">
-                <mat-option [value]="data.player.id">{{data.player.name}} (Current)</mat-option>
-                <mat-option *ngFor="let player of data.allPlayers" [value]="player.id">
-                    {{player.name}}
-                </mat-option>
-            </mat-select>
-        </mat-form-field>
-
-        <!-- Search Bar -->
-        <mat-form-field appearance="fill" class="full-width">
-            <mat-label>Search vehicles</mat-label>
-            <input matInput [(ngModel)]="searchText" (input)="filterVehicles()" placeholder="Search by name or ID...">
-            <mat-icon matSuffix>search</mat-icon>
-        </mat-form-field>
-
-        <!-- Vehicles List -->
-        <div class="items-list-container">
-            <p class="items-count">{{filteredVehicles.length}} vehicles found</p>
-            <div class="items-list">
-                <div *ngFor="let vehicle of filteredVehicles" class="item-card"
-                    [class.selected]="selectedVehicle?.id === vehicle.id" (click)="selectVehicle(vehicle)">
-                    <div class="item-header">
-                        <strong>{{vehicle.vehicleName || vehicle.name}}</strong>
-                        <span class="item-id">ID: {{vehicle.id}}</span>
-                    </div>
-                    <div class="item-details" *ngIf="vehicle.engine || vehicle.rarity">
-                        <span *ngIf="vehicle.engine">Engine: {{vehicle.engine}}</span>
-                        <span *ngIf="vehicle.rarity" class="item-rarity">{{vehicle.rarity}}</span>
-                    </div>
+  @if (!loading) {
+    <div>
+      <!-- Target Player Selector -->
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Spawn vehicle for</mat-label>
+        <mat-select [(ngModel)]="targetPlayerId">
+          <mat-option [value]="data.player.id">{{data.player.name}} (Current)</mat-option>
+          @for (player of data.allPlayers; track player) {
+            <mat-option [value]="player.id">
+              {{player.name}}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <!-- Search Bar -->
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Search vehicles</mat-label>
+        <input matInput [(ngModel)]="searchText" (input)="filterVehicles()" placeholder="Search by name or ID...">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+      <!-- Vehicles List -->
+      <div class="items-list-container">
+        <p class="items-count">{{filteredVehicles.length}} vehicles found</p>
+        <div class="items-list">
+          @for (vehicle of filteredVehicles; track vehicle) {
+            <div class="item-card"
+              [class.selected]="selectedVehicle?.id === vehicle.id" (click)="selectVehicle(vehicle)">
+              <div class="item-header">
+                <strong>{{vehicle.vehicleName || vehicle.name}}</strong>
+                <span class="item-id">ID: {{vehicle.id}}</span>
+              </div>
+              @if (vehicle.engine || vehicle.rarity) {
+                <div class="item-details">
+                  @if (vehicle.engine) {
+                    <span>Engine: {{vehicle.engine}}</span>
+                  }
+                  @if (vehicle.rarity) {
+                    <span class="item-rarity">{{vehicle.rarity}}</span>
+                  }
                 </div>
+              }
             </div>
+          }
         </div>
-
-        <!-- Selected Vehicle Display -->
-        <div *ngIf="selectedVehicle" class="selected-item">
-            <mat-icon>check_circle</mat-icon>
-            <span>Selected: <strong>{{selectedVehicle.vehicleName || selectedVehicle.name}}</strong> (ID: {{selectedVehicle.id}})</span>
+      </div>
+      <!-- Selected Vehicle Display -->
+      @if (selectedVehicle) {
+        <div class="selected-item">
+          <mat-icon>check_circle</mat-icon>
+          <span>Selected: <strong>{{selectedVehicle.vehicleName || selectedVehicle.name}}</strong> (ID: {{selectedVehicle.id}})</span>
         </div>
+      }
     </div>
+  }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-    <button mat-button (click)="onNoClick()">Cancel</button>
-    <button mat-raised-button color="primary" (click)="spawnVehicle()"
-        [disabled]="!vehicleId || !targetPlayerId || loading">
-        Spawn Vehicle
-    </button>
+  <button mat-button (click)="onNoClick()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="spawnVehicle()"
+    [disabled]="!vehicleId || !targetPlayerId || loading">
+    Spawn Vehicle
+  </button>
 </mat-dialog-actions>

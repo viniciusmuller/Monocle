@@ -3,12 +3,13 @@ import * as L from 'leaflet';
 import { interval, tap } from 'rxjs';
 import { ItemRarity, VehicleType } from '../types/enums';
 import { Base, BaseType, Item, Player, PlayerId, Position, ServerInfo, Vehicle } from '../types/models';
+import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
 
 @Component({
-  standalone: false,
-  selector: 'app-map',
-  templateUrl: './map.component.html',
-  styleUrls: ['./map.component.scss']
+    selector: 'app-map',
+    templateUrl: './map.component.html',
+    styleUrls: ['./map.component.scss'],
+    imports: [MatCard, MatCardTitle, MatCardContent]
 })
 export class MapComponent implements AfterViewInit, OnChanges {
   @Input() players?: Player[];

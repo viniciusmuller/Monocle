@@ -1,9 +1,12 @@
-<mat-accordion *ngIf="items.length > 0">
-    <ng-container *ngFor="let item of items; trackBy: trackItem">
-        <app-item [item]="item" [userCanAdminister]="userCanAdminister" (onDestroy)="emitItemDestroy($event)"></app-item>
-    </ng-container>
-
+@if (items.length > 0) {
+  <mat-accordion>
+    @for (item of items; track trackItem($index, item)) {
+      <app-item [item]="item" [userCanAdminister]="userCanAdminister" (onDestroy)="emitItemDestroy($event)"></app-item>
+    }
     <!-- TODO: Separate responsibilities and let caller handle adding items -->
-    <button *ngIf="userCanAdminister && canAddItems" class="add-item" mat-raised-button color="primary"
-        (click)="onAddItem.emit()">Add item</button>
-</mat-accordion>
+    @if (userCanAdminister && canAddItems) {
+      <button class="add-item" mat-raised-button color="primary"
+      (click)="onAddItem.emit()">Add item</button>
+    }
+  </mat-accordion>
+}

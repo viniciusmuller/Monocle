@@ -1,15 +1,16 @@
 import { Component, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatButton } from '@angular/material/button';
 
 interface ScreenshotDialogData {
   imagePath: string;
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-screenshot-dialog',
-  templateUrl: './screenshot-dialog.component.html',
-  styleUrls: ['./screenshot-dialog.component.scss']
+    selector: 'app-screenshot-dialog',
+    templateUrl: './screenshot-dialog.component.html',
+    styleUrls: ['./screenshot-dialog.component.scss'],
+    imports: [MatButton]
 })
 export class ScreenshotDialogComponent {
   constructor(

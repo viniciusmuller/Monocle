@@ -1,18 +1,25 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { WebsocketService } from 'src/app/services/websocket.service';
 import { BalanceEntry } from 'src/app/types/responses';
+import { CdkScrollable } from '@angular/cdk/scrolling';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+
 
 export interface EconomyDialogData {
   canEdit: boolean; // admins may adjust balances
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-economy-dialog',
-  templateUrl: './economy-dialog.component.html',
-  styleUrls: ['./economy-dialog.component.scss']
+    selector: 'app-economy-dialog',
+    templateUrl: './economy-dialog.component.html',
+    styleUrls: ['./economy-dialog.component.scss'],
+    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatFormField, MatLabel, MatInput, FormsModule, MatButton, MatIcon, MatIconButton, MatDialogActions]
 })
 export class EconomyDialogComponent implements OnInit, OnDestroy {
   balances: BalanceEntry[] = [];

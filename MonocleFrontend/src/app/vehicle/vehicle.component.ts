@@ -1,11 +1,14 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Vehicle } from '../types/models';
 
+import { MatCard, MatCardTitle, MatCardSubtitle, MatCardContent } from '@angular/material/card';
+import { MatButton } from '@angular/material/button';
+
 @Component({
-  standalone: false,
-  selector: 'app-vehicle',
-  templateUrl: './vehicle.component.html',
-  styleUrls: ['./vehicle.component.scss']
+    selector: 'app-vehicle',
+    templateUrl: './vehicle.component.html',
+    styleUrls: ['./vehicle.component.scss'],
+    imports: [MatCard, MatCardTitle, MatCardSubtitle, MatCardContent, MatButton]
 })
 export class VehicleComponent implements OnInit {
   @Input() vehicle?: Vehicle;

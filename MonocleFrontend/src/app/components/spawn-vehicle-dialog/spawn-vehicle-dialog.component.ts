@@ -1,7 +1,16 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { WebsocketService } from 'src/app/services/websocket.service';
 import { Player, VehicleAssetInfo } from 'src/app/types/models';
+import { CdkScrollable } from '@angular/cdk/scrolling';
+
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import { MatInput } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
 
 export interface SpawnVehicleDialogData {
     player: Player;
@@ -9,10 +18,10 @@ export interface SpawnVehicleDialogData {
 }
 
 @Component({
-  standalone: false,
     selector: 'app-spawn-vehicle-dialog',
     templateUrl: './spawn-vehicle-dialog.component.html',
-    styleUrls: ['./spawn-vehicle-dialog.component.scss']
+    styleUrls: ['./spawn-vehicle-dialog.component.scss'],
+    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatProgressSpinner, MatFormField, MatLabel, MatSelect, FormsModule, MatOption, MatInput, MatIcon, MatSuffix, MatDialogActions, MatButton]
 })
 export class SpawnVehicleDialogComponent implements OnInit {
     vehicleId: number = 0;

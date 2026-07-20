@@ -1,17 +1,25 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { WebsocketService } from 'src/app/services/websocket.service';
 import { ItemAssetInfo, Player } from 'src/app/types/models';
+import { CdkScrollable } from '@angular/cdk/scrolling';
+
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
 
 export interface GiftItemsDialogData {
   player: Player;
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-gift-items-dialog',
-  templateUrl: './gift-items-dialog.component.html',
-  styleUrls: ['./gift-items-dialog.component.scss']
+    selector: 'app-gift-items-dialog',
+    templateUrl: './gift-items-dialog.component.html',
+    styleUrls: ['./gift-items-dialog.component.scss'],
+    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatProgressSpinner, MatFormField, MatLabel, MatInput, FormsModule, MatIcon, MatSuffix, MatDialogActions, MatButton]
 })
 export class GiftItemsDialogComponent implements OnInit {
   itemId: number = 0;

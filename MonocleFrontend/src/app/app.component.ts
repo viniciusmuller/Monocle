@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ServerDashboardComponent } from './server-dashboard/server-dashboard.component';
 
 @Component({
-  standalone: false,
   selector: 'app-root',
+  imports: [ServerDashboardComponent],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrl: './app.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {
   title = 'MonocleFrontend';

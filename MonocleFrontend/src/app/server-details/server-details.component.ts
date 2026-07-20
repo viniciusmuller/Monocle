@@ -1,12 +1,18 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ServerInfo } from '../types/models';
 import { WebsocketService } from '../services/websocket.service';
+import { MatCard, MatCardTitle } from '@angular/material/card';
+
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  standalone: false,
-  selector: 'app-server-details',
-  templateUrl: './server-details.component.html',
-  styleUrls: ['./server-details.component.scss']
+    selector: 'app-server-details',
+    templateUrl: './server-details.component.html',
+    styleUrls: ['./server-details.component.scss'],
+    imports: [MatCard, MatCardTitle, MatProgressSpinner, MatIcon, MatButton, FormsModule, MatIconButton]
 })
 export class ServerDetailsComponent implements OnInit {
   @Input() totalPlayers: number = 0;

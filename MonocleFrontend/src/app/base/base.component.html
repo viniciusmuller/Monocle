@@ -1,59 +1,55 @@
-<mat-card *ngIf="base; else noBase">
+@if (base) {
+  <mat-card>
     <mat-card-title>Base</mat-card-title>
-
-    <mat-card-subtitle *ngIf="base.ownerId">
+    @if (base.ownerId) {
+      <mat-card-subtitle>
         Owner: {{base.ownerId}}
-    </mat-card-subtitle>
-
-    <mat-card-subtitle *ngIf="base.groupId">
+      </mat-card-subtitle>
+    }
+    @if (base.groupId) {
+      <mat-card-subtitle>
         Group: {{base.groupId}}
-    </mat-card-subtitle>
-
+      </mat-card-subtitle>
+    }
     <mat-card-content>
-        <p>Position: ({{round(base.position.x)}}, {{round(base.position.y)}}, {{round(base.position.z)}})</p>
+      <p>Position: ({{round(base.position.x)}}, {{round(base.position.y)}}, {{round(base.position.z)}})</p>
     </mat-card-content>
-
     <mat-expansion-panel>
-        <mat-expansion-panel-header>
-            <mat-panel-title>
-                Barricades
-            </mat-panel-title>
-
-            <mat-panel-description>
-                {{barricades?.length}} items
-            </mat-panel-description>
-        </mat-expansion-panel-header>
-
-        <ng-container *ngIf="barricades && barricades.length > 0">
-            <ng-container *ngFor="let barricade of barricades; trackBy: trackBarricade">
-                <app-barricade 
-                    [barricade]="barricade"
-                    [userCanAdminister]="userCanAdminister"
-                    (destroyItem)="emitDestroyItem($event)"
-                ></app-barricade>
-            </ng-container>
-        </ng-container>
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          Barricades
+        </mat-panel-title>
+        <mat-panel-description>
+          {{barricades?.length}} items
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      @if (barricades && barricades.length > 0) {
+        @for (barricade of barricades; track trackBarricade($index, barricade)) {
+          <app-barricade
+            [barricade]="barricade"
+            [userCanAdminister]="userCanAdminister"
+            (destroyItem)="emitDestroyItem($event)"
+          ></app-barricade>
+        }
+      }
     </mat-expansion-panel>
-
     <mat-expansion-panel>
-        <mat-expansion-panel-header>
-            <mat-panel-title>
-                Structures
-            </mat-panel-title>
-
-            <mat-panel-description>
-                {{structures?.length}} items
-            </mat-panel-description>
-        </mat-expansion-panel-header>
-
-        <ng-container *ngIf="structures && structures.length > 0">
-            <ng-container *ngFor="let structure of structures; trackBy: trackStructure">
-                <app-structure [structure]="structure"></app-structure>
-            </ng-container>
-        </ng-container>
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          Structures
+        </mat-panel-title>
+        <mat-panel-description>
+          {{structures?.length}} items
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      @if (structures && structures.length > 0) {
+        @for (structure of structures; track trackStructure($index, structure)) {
+          <app-structure [structure]="structure"></app-structure>
+        }
+      }
     </mat-expansion-panel>
-</mat-card>
+  </mat-card>
+} @else {
+  <p>Base not found</p>
+}
 
-<ng-template #noBase>
-    <p>Base not found</p>
-</ng-template>

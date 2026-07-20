@@ -11,32 +11,40 @@
     </button>
   </div>
 
-  <div *ngIf="loading" class="audit-loading">Carregando…</div>
+  @if (loading) {
+    <div class="audit-loading">Carregando…</div>
+  }
 
-  <div *ngIf="!loading && entries.length === 0" class="audit-empty">
-    Nenhuma ação registrada.
-  </div>
+  @if (!loading && entries.length === 0) {
+    <div class="audit-empty">
+      Nenhuma ação registrada.
+    </div>
+  }
 
-  <table *ngIf="!loading && entries.length > 0" class="audit-table">
-    <thead>
-      <tr>
-        <th>Quando (UTC)</th>
-        <th>Admin</th>
-        <th>Ação</th>
-        <th>Alvo</th>
-        <th>Parâmetros</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let entry of entries">
-        <td>{{ entry.timestamp }}</td>
-        <td>{{ entry.adminUser }}</td>
-        <td>{{ entry.action }}</td>
-        <td>{{ entry.targetPlayer || '—' }}</td>
-        <td class="audit-params">{{ entry.params || '—' }}</td>
-      </tr>
-    </tbody>
-  </table>
+  @if (!loading && entries.length > 0) {
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th>Quando (UTC)</th>
+          <th>Admin</th>
+          <th>Ação</th>
+          <th>Alvo</th>
+          <th>Parâmetros</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries; track entry) {
+          <tr>
+            <td>{{ entry.timestamp }}</td>
+            <td>{{ entry.adminUser }}</td>
+            <td>{{ entry.action }}</td>
+            <td>{{ entry.targetPlayer || '—' }}</td>
+            <td class="audit-params">{{ entry.params || '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

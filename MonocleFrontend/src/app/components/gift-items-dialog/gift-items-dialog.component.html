@@ -1,54 +1,59 @@
 <h2 mat-dialog-title>Gift Item to {{data.player.name}}</h2>
 <mat-dialog-content>
-    <div *ngIf="loading" style="text-align: center; padding: 20px;">
-        <mat-spinner diameter="40"></mat-spinner>
-        <p>Loading items...</p>
+  @if (loading) {
+    <div style="text-align: center; padding: 20px;">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading items...</p>
     </div>
+  }
 
-    <div *ngIf="!loading">
-        <!-- Search Bar -->
-        <mat-form-field appearance="fill" class="full-width">
-            <mat-label>Search items</mat-label>
-            <input matInput [(ngModel)]="searchText" (input)="filterItems()"
-                placeholder="Search by name, type, or ID...">
-            <mat-icon matSuffix>search</mat-icon>
+  @if (!loading) {
+    <div>
+      <!-- Search Bar -->
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Search items</mat-label>
+        <input matInput [(ngModel)]="searchText" (input)="filterItems()"
+          placeholder="Search by name, type, or ID...">
+          <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
-
         <!-- Items List -->
         <div class="items-list-container">
-            <p class="items-count">{{filteredItems.length}} items found</p>
-            <div class="items-list">
-                <div *ngFor="let item of filteredItems" class="item-card"
-                    [class.selected]="selectedItem?.id === item.id" (click)="selectItem(item)">
-                    <div class="item-header">
-                        <strong>{{item.friendlyName || item.name}}</strong>
-                        <span class="item-id">ID: {{item.id}}</span>
-                    </div>
-                    <div class="item-meta">
-                        <span class="badge badge-type">{{item.type}}</span>
-                        <span class="badge badge-rarity rarity-{{item.rarity.toLowerCase()}}">{{item.rarity}}</span>
-                    </div>
+          <p class="items-count">{{filteredItems.length}} items found</p>
+          <div class="items-list">
+            @for (item of filteredItems; track item) {
+              <div class="item-card"
+                [class.selected]="selectedItem?.id === item.id" (click)="selectItem(item)">
+                <div class="item-header">
+                  <strong>{{item.friendlyName || item.name}}</strong>
+                  <span class="item-id">ID: {{item.id}}</span>
                 </div>
-            </div>
+                <div class="item-meta">
+                  <span class="badge badge-type">{{item.type}}</span>
+                  <span class="badge badge-rarity rarity-{{item.rarity.toLowerCase()}}">{{item.rarity}}</span>
+                </div>
+              </div>
+            }
+          </div>
         </div>
-
         <!-- Selected Item Display -->
-        <div *ngIf="selectedItem" class="selected-item">
+        @if (selectedItem) {
+          <div class="selected-item">
             <mat-icon>check_circle</mat-icon>
             <span>Selected: <strong>{{selectedItem.friendlyName || selectedItem.name}}</strong> (ID:
-                {{selectedItem.id}})</span>
+          {{selectedItem.id}})</span>
         </div>
-
-        <!-- Amount -->
-        <mat-form-field appearance="fill" class="full-width">
-            <mat-label>Amount</mat-label>
-            <input matInput type="number" [(ngModel)]="amount" min="1" max="100">
-        </mat-form-field>
+      }
+      <!-- Amount -->
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Amount</mat-label>
+        <input matInput type="number" [(ngModel)]="amount" min="1" max="100">
+      </mat-form-field>
     </div>
+  }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-    <button mat-button (click)="onNoClick()">Cancel</button>
-    <button mat-raised-button color="primary" (click)="giveItem()" [disabled]="!itemId || !amount || loading">
-        Give Item
-    </button>
+  <button mat-button (click)="onNoClick()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="giveItem()" [disabled]="!itemId || !amount || loading">
+    Give Item
+  </button>
 </mat-dialog-actions>

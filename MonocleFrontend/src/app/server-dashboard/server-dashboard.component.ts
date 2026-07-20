@@ -15,11 +15,24 @@ import { AuditLogDialogComponent } from '../components/audit-log-dialog/audit-lo
 import { CombatLogDialogComponent } from '../components/combat-log-dialog/combat-log-dialog.component';
 import { EconomyDialogComponent } from '../components/economy-dialog/economy-dialog.component';
 
+import { MapComponent } from '../map/map.component';
+import { PlayersDisplayComponent } from '../players-display/players-display.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { ServerDetailsComponent } from '../server-details/server-details.component';
+import { PlayerComponent } from '../player/player.component';
+import { VehicleComponent } from '../vehicle/vehicle.component';
+import { BaseComponent } from '../base/base.component';
+import { ChatComponent } from '../chat/chat.component';
+import { EventLogComponent } from '../event-log/event-log.component';
+import { LoginComponentComponent } from '../login-component/login-component.component';
+import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
+
 @Component({
-  standalone: false,
-  selector: 'app-server-dashboard',
-  templateUrl: './server-dashboard.component.html',
-  styleUrls: ['./server-dashboard.component.scss']
+    selector: 'app-server-dashboard',
+    templateUrl: './server-dashboard.component.html',
+    styleUrls: ['./server-dashboard.component.scss'],
+    imports: [MapComponent, PlayersDisplayComponent, MatButton, MatIcon, ServerDetailsComponent, PlayerComponent, VehicleComponent, BaseComponent, ChatComponent, EventLogComponent, LoginComponentComponent, MatCard, MatCardTitle, MatCardContent]
 })
 export class ServerDashboardComponent implements OnInit {
   loggedIn: boolean = false;

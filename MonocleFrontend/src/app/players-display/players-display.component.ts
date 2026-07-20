@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import * as _ from 'lodash';
 import { Player, PlayerId } from '../types/models';
+import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
+import { KeyValuePipe } from '@angular/common';
+import { MatActionList, MatListItem } from '@angular/material/list';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 @Component({
-  standalone: false,
-  selector: 'app-players-display',
-  templateUrl: './players-display.component.html',
-  styleUrls: ['./players-display.component.scss']
+    selector: 'app-players-display',
+    templateUrl: './players-display.component.html',
+    styleUrls: ['./players-display.component.scss'],
+    imports: [MatCard, MatCardTitle, MatCardContent, MatActionList, MatListItem, MatProgressSpinner, KeyValuePipe]
 })
 export class PlayersDisplayComponent implements OnInit {
   @Input() players?: Player[];

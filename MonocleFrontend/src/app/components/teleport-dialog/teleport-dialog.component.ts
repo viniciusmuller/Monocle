@@ -1,7 +1,14 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { WebsocketService } from 'src/app/services/websocket.service';
 import { Player, ServerInfo } from 'src/app/types/models';
+import { CdkScrollable } from '@angular/cdk/scrolling';
+import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
+import { FormsModule } from '@angular/forms';
+
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatButton } from '@angular/material/button';
 
 export interface TeleportDialogData {
   player: Player;
@@ -11,10 +18,10 @@ export interface TeleportDialogData {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-teleport-dialog',
-  templateUrl: './teleport-dialog.component.html',
-  styleUrls: ['./teleport-dialog.component.scss']
+    selector: 'app-teleport-dialog',
+    templateUrl: './teleport-dialog.component.html',
+    styleUrls: ['./teleport-dialog.component.scss'],
+    imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatRadioGroup, FormsModule, MatRadioButton, MatFormField, MatLabel, MatSelect, MatOption, MatDialogActions, MatButton]
 })
 export class TeleportDialogComponent implements OnInit {
   mode: 'map' | 'player' = 'map';

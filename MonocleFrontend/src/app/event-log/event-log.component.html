@@ -1,11 +1,13 @@
 <mat-card>
-    <mat-card-title>Events</mat-card-title>
-    <mat-card-content>
-        <mat-list>
-            <mat-list-item *ngFor="let event of events">
-                <span class="event-time">[{{event.time | date: 'mediumTime'}}]</span>
-                <span class="event-message">{{event.message}}</span>
-            </mat-list-item>
-        </mat-list>
-    </mat-card-content>
+  <mat-card-title>Events</mat-card-title>
+  <mat-card-content>
+    <mat-list>
+      @for (event of events; track event) {
+        <mat-list-item>
+          <span class="event-time">[{{event.time | date: 'mediumTime'}}]</span>
+          <span class="event-message">{{event.message}}</span>
+        </mat-list-item>
+      }
+    </mat-list>
+  </mat-card-content>
 </mat-card>

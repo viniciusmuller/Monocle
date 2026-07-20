@@ -1,171 +1,172 @@
 <mat-card>
-    <mat-card-title>Player Info</mat-card-title>
-    <mat-card-content *ngIf="player; else noPlayer">
-        <mat-card-subtitle>{{player.name}}</mat-card-subtitle>
-
-        <!-- Action Buttons - Moved to top for better discoverability -->
-        <div class="player-actions">
-            <div class="action-section" *ngIf="userCanAdminister">
-                <span class="section-label">Game Actions</span>
-                <div class="action-buttons-horizontal">
-                    <button mat-raised-button color="accent" (click)="openTeleportDialog()">
-                        <mat-icon>location_on</mat-icon> Teleport
-                    </button>
-                    <button mat-raised-button color="accent" (click)="openGiftItemsDialog()">
-                        <mat-icon>card_giftcard</mat-icon> Gift Item
-                    </button>
-                    <button mat-raised-button color="accent" (click)="openSpawnVehicleDialog()">
-                        <mat-icon>directions_car</mat-icon> Spawn Vehicle
-                    </button>
-                    <button mat-raised-button color="accent" (click)="healPlayerFull()">
-                        <mat-icon>favorite</mat-icon> Full Heal
-                    </button>
-                    <button mat-raised-button color="accent" (click)="maximizeSkills()">
-                        <mat-icon>trending_up</mat-icon> Max Skills
-                    </button>
-                    <button mat-raised-button color="warn" (click)="clearInventory()">
-                        <mat-icon>delete_sweep</mat-icon> Clear Inventory
-                    </button>
-                </div>
+  <mat-card-title>Player Info</mat-card-title>
+  @if (player) {
+    <mat-card-content>
+      <mat-card-subtitle>{{player.name}}</mat-card-subtitle>
+      <!-- Action Buttons - Moved to top for better discoverability -->
+      <div class="player-actions">
+        @if (userCanAdminister) {
+          <div class="action-section">
+            <span class="section-label">Game Actions</span>
+            <div class="action-buttons-horizontal">
+              <button mat-raised-button color="accent" (click)="openTeleportDialog()">
+                <mat-icon>location_on</mat-icon> Teleport
+              </button>
+              <button mat-raised-button color="accent" (click)="openGiftItemsDialog()">
+                <mat-icon>card_giftcard</mat-icon> Gift Item
+              </button>
+              <button mat-raised-button color="accent" (click)="openSpawnVehicleDialog()">
+                <mat-icon>directions_car</mat-icon> Spawn Vehicle
+              </button>
+              <button mat-raised-button color="accent" (click)="healPlayerFull()">
+                <mat-icon>favorite</mat-icon> Full Heal
+              </button>
+              <button mat-raised-button color="accent" (click)="maximizeSkills()">
+                <mat-icon>trending_up</mat-icon> Max Skills
+              </button>
+              <button mat-raised-button color="warn" (click)="clearInventory()">
+                <mat-icon>delete_sweep</mat-icon> Clear Inventory
+              </button>
             </div>
-
-            <div class="action-section" *ngIf="userCanModerate">
-                <span class="section-label">Moderation</span>
-                <div class="action-buttons-horizontal">
-                    <button mat-raised-button color="primary" (click)="emitWatchPlayer()">
-                        <mat-icon>screenshot</mat-icon> Screenshot
-                    </button>
-                    <button mat-raised-button color="warn" (click)="emitKickRequested()">
-                        <mat-icon>exit_to_app</mat-icon> Kick
-                    </button>
-                    <button mat-raised-button color="warn" (click)="emitBanRequested()">
-                        <mat-icon>block</mat-icon> Ban
-                    </button>
-                </div>
+          </div>
+        }
+        @if (userCanModerate) {
+          <div class="action-section">
+            <span class="section-label">Moderation</span>
+            <div class="action-buttons-horizontal">
+              <button mat-raised-button color="primary" (click)="emitWatchPlayer()">
+                <mat-icon>screenshot</mat-icon> Screenshot
+              </button>
+              <button mat-raised-button color="warn" (click)="emitKickRequested()">
+                <mat-icon>exit_to_app</mat-icon> Kick
+              </button>
+              <button mat-raised-button color="warn" (click)="emitBanRequested()">
+                <mat-icon>block</mat-icon> Ban
+              </button>
             </div>
+          </div>
+        }
+      </div>
+      @if (userCanModerate || userCanAdminister) {
+        <mat-divider style="margin: 16px 0;"></mat-divider>
+      }
+      <div class="player-stats">
+        <div class="stat-item">
+          <span class="stat-label">HP:</span>
+          <span class="stat-value">{{player.health}}</span>
         </div>
-
-        <mat-divider *ngIf="userCanModerate || userCanAdminister" style="margin: 16px 0;"></mat-divider>
-
-        <div class="player-stats">
-            <div class="stat-item">
-                <span class="stat-label">HP:</span>
-                <span class="stat-value">{{player.health}}</span>
-            </div>
-
-            <div class="stat-item">
-                <span class="stat-label">Ping:</span>
-                <span class="stat-value">{{player.ping}} ms</span>
-            </div>
-
-            <div class="stat-item">
-                <span class="stat-label">Position:</span>
-                <span class="stat-value">({{round(player.position.x)}}, {{round(player.position.y)}},
-                    {{round(player.position.z)}})</span>
-            </div>
-
-            <div class="stat-item">
-                <span class="stat-label">Group ID:</span>
-                <span class="stat-value">{{player.groupId}}</span>
-            </div>
-
-            <div class="stat-item">
-                <span class="stat-label">Rotation:</span>
-                <span class="stat-value">{{round(player.rotation)}}°</span>
-            </div>
-
-            <div class="stat-item">
-                <span class="stat-label">Reputation:</span>
-                <span class="stat-value">{{player.reputation}}</span>
-            </div>
+        <div class="stat-item">
+          <span class="stat-label">Ping:</span>
+          <span class="stat-value">{{player.ping}} ms</span>
         </div>
-
-        <mat-expansion-panel *ngIf="userCanModerate || userCanAdminister">
-            <mat-expansion-panel-header>
-                <mat-panel-title>Histórico do jogador</mat-panel-title>
-            </mat-expansion-panel-header>
-
-            <div *ngIf="history; else noHistory" class="player-history">
-                <div class="stat-item" *ngIf="history.firstSeen">
-                    <span class="stat-label">Primeira vez visto:</span>
-                    <span class="stat-value">{{ history.firstSeen | timeAgo }}</span>
-                </div>
-                <div class="stat-item" *ngIf="history.lastSeen">
-                    <span class="stat-label">Visto por último:</span>
-                    <span class="stat-value">{{ history.lastSeen | timeAgo }}</span>
-                </div>
+        <div class="stat-item">
+          <span class="stat-label">Position:</span>
+          <span class="stat-value">({{round(player.position.x)}}, {{round(player.position.y)}},
+          {{round(player.position.z)}})</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Group ID:</span>
+          <span class="stat-value">{{player.groupId}}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Rotation:</span>
+          <span class="stat-value">{{round(player.rotation)}}°</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Reputation:</span>
+          <span class="stat-value">{{player.reputation}}</span>
+        </div>
+      </div>
+      @if (userCanModerate || userCanAdminister) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>Histórico do jogador</mat-panel-title>
+          </mat-expansion-panel-header>
+          @if (history) {
+            <div class="player-history">
+              @if (history.firstSeen) {
                 <div class="stat-item">
-                    <span class="stat-label">Tempo total online:</span>
-                    <span class="stat-value">{{ formatDuration(history.totalSeconds) }}</span>
+                  <span class="stat-label">Primeira vez visto:</span>
+                  <span class="stat-value">{{ history.firstSeen | timeAgo }}</span>
                 </div>
+              }
+              @if (history.lastSeen) {
                 <div class="stat-item">
-                    <span class="stat-label">Conexões:</span>
-                    <span class="stat-value">{{ history.connections }}</span>
+                  <span class="stat-label">Visto por último:</span>
+                  <span class="stat-value">{{ history.lastSeen | timeAgo }}</span>
                 </div>
-                <div class="stat-item">
-                    <span class="stat-label">Kicks / Avisos:</span>
-                    <span class="stat-value">{{ history.kickCount }} / {{ history.warnCount }}</span>
+              }
+              <div class="stat-item">
+                <span class="stat-label">Tempo total online:</span>
+                <span class="stat-value">{{ formatDuration(history.totalSeconds) }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Conexões:</span>
+                <span class="stat-value">{{ history.connections }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Kicks / Avisos:</span>
+                <span class="stat-value">{{ history.kickCount }} / {{ history.warnCount }}</span>
+              </div>
+              @if (history.recentConnections?.length) {
+                <div class="history-connections">
+                  <span class="stat-label">Últimas conexões:</span>
+                  <ul>
+                    @for (c of history.recentConnections; track c) {
+                      <li>{{ c | timeAgo }}</li>
+                    }
+                  </ul>
                 </div>
-
-                <div class="history-connections" *ngIf="history.recentConnections?.length">
-                    <span class="stat-label">Últimas conexões:</span>
-                    <ul>
-                        <li *ngFor="let c of history.recentConnections">{{ c | timeAgo }}</li>
-                    </ul>
-                </div>
-
-                <div class="history-notes">
-                    <mat-form-field appearance="outline" style="width: 100%;">
-                        <mat-label>Notas da staff</mat-label>
-                        <textarea matInput rows="3" [(ngModel)]="noteDraft"
-                            [disabled]="!userCanModerate"></textarea>
-                    </mat-form-field>
-                    <button mat-raised-button color="primary" *ngIf="userCanModerate" (click)="saveNote()">
-                        <mat-icon>save</mat-icon> Salvar nota
-                    </button>
-                </div>
+              }
+              <div class="history-notes">
+                <mat-form-field appearance="outline" style="width: 100%;">
+                  <mat-label>Notas da staff</mat-label>
+                  <textarea matInput rows="3" [(ngModel)]="noteDraft"
+                  [disabled]="!userCanModerate"></textarea>
+                </mat-form-field>
+                @if (userCanModerate) {
+                  <button mat-raised-button color="primary" (click)="saveNote()">
+                    <mat-icon>save</mat-icon> Salvar nota
+                  </button>
+                }
+              </div>
             </div>
-            <ng-template #noHistory>
-                <p style="color: var(--color-text-secondary);">Sem histórico para este jogador ainda.</p>
-            </ng-template>
+          } @else {
+            <p style="color: var(--color-text-secondary);">Sem histórico para este jogador ainda.</p>
+          }
         </mat-expansion-panel>
-
-        <mat-expansion-panel>
-            <mat-expansion-panel-header>
-                <mat-panel-title>
-                    Inventory
-                </mat-panel-title>
-
-                <mat-panel-title>
-                    {{player.items.length}} items
-                </mat-panel-title>
-            </mat-expansion-panel-header>
-
-            <app-player-inventory [items]="player.items" [userCanAdminister]="userCanAdminister" [canAddItems]="true"
-                (onItemDestroy)="emitItemDestroyRequested($event)"
-                (onAddItem)="openGiftItemsDialog()"></app-player-inventory>
-        </mat-expansion-panel>
-
-        <mat-expansion-panel>
-            <mat-expansion-panel-header>
-                <mat-panel-title>
-                    Equipment
-                </mat-panel-title>
-
-                <mat-panel-title>
-                    {{getTotalEquippedItems(player)}} items
-                </mat-panel-title>
-
-            </mat-expansion-panel-header>
-            <app-player-equipment [equipment]="player.equipment"></app-player-equipment>
-        </mat-expansion-panel>
+      }
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            Inventory
+          </mat-panel-title>
+          <mat-panel-title>
+            {{player.items.length}} items
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-player-inventory [items]="player.items" [userCanAdminister]="userCanAdminister" [canAddItems]="true"
+          (onItemDestroy)="emitItemDestroyRequested($event)"
+        (onAddItem)="openGiftItemsDialog()"></app-player-inventory>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            Equipment
+          </mat-panel-title>
+          <mat-panel-title>
+            {{getTotalEquippedItems(player)}} items
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-player-equipment [equipment]="player.equipment"></app-player-equipment>
+      </mat-expansion-panel>
     </mat-card-content>
+  } @else {
+    <mat-card>
+      <mat-card-content>
+        <p style="text-align: center; color: var(--color-text-secondary);">No player is currently selected.</p>
+      </mat-card-content>
+    </mat-card>
+  }
 </mat-card>
 
-<ng-template #noPlayer>
-    <mat-card>
-        <mat-card-content>
-            <p style="text-align: center; color: var(--color-text-secondary);">No player is currently selected.</p>
-        </mat-card-content>
-    </mat-card>
-</ng-template>

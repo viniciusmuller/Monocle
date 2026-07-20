@@ -1,32 +1,32 @@
 <mat-card>
-    <mat-card-title>Players</mat-card-title>
-    <mat-card-content>
-        <ng-container *ngIf="players; else loading">
-            <ng-container *ngIf="players.length > 0; else noPlayers">
-                <div *ngFor="let grouping of (groupPlayersByGroup(players) | keyvalue)" class="player-group">
-                    <h3 class="group-header">
-                        <span class="badge badge-primary">{{grouping.key != "0" ? "Group " + grouping.key : "No
-                            group"}}</span>
-                    </h3>
-                    <mat-action-list>
-                        <ng-container *ngFor="let player of grouping.value">
-                            <button mat-list-item (click)="playerSelected(player)" class="player-item">
-                                <span class="player-name">{{player.name}}</span>
-                            </button>
-                        </ng-container>
-                    </mat-action-list>
-                </div>
-            </ng-container>
-        </ng-container>
-    </mat-card-content>
+  <mat-card-title>Players</mat-card-title>
+  <mat-card-content>
+    @if (players) {
+      @if (players.length > 0) {
+        @for (grouping of (groupPlayersByGroup(players) | keyvalue); track grouping) {
+          <div class="player-group">
+            <h3 class="group-header">
+              <span class="badge badge-primary">{{grouping.key != "0" ? "Group " + grouping.key : "No
+              group"}}</span>
+            </h3>
+            <mat-action-list>
+              @for (player of grouping.value; track player) {
+                <button mat-list-item (click)="playerSelected(player)" class="player-item">
+                  <span class="player-name">{{player.name}}</span>
+                </button>
+              }
+            </mat-action-list>
+          </div>
+        }
+      } @else {
+        <p class="no-players">There are no players in the server.</p>
+      }
+    } @else {
+      <div class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    }
+  </mat-card-content>
 </mat-card>
 
-<ng-template #loading>
-    <div class="loading-container">
-        <mat-spinner diameter="40"></mat-spinner>
-    </div>
-</ng-template>
 
-<ng-template #noPlayers>
-    <p class="no-players">There are no players in the server.</p>
-</ng-template>

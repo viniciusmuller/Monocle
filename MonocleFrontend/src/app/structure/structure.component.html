@@ -1,15 +1,15 @@
-<mat-expansion-panel *ngIf="structure; else noBarricade">
+@if (structure) {
+  <mat-expansion-panel>
     <mat-expansion-panel-header>
-        <mat-panel-title>
-            {{structure.name}}
-        </mat-panel-title>
+      <mat-panel-title>
+        {{structure.name}}
+      </mat-panel-title>
     </mat-expansion-panel-header>
-
     <p>HP: {{structure.health}}</p>
     <p>ID: {{structure.id}}</p>
     <p>Position: ({{round(structure.position.x)}}, {{round(structure.position.y)}}, {{round(structure.position.z)}})</p>
-</mat-expansion-panel>
+  </mat-expansion-panel>
+} @else {
+  <p>Barricade is not defined</p>
+}
 
-<ng-template #noBarricade>
-    <p>Barricade is not defined</p>
-</ng-template>
