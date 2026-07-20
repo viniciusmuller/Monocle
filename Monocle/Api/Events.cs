@@ -61,4 +61,22 @@ namespace Monocle.Api
             Time = DateTimeOffset.UtcNow;
         }
     }
+
+    class RaidAlertEvent : Event
+    {
+        public string PlayerId;
+        public string PlayerName;
+        public Position Position;
+        public List<string> Items;   // friendly names of the raid items being carried
+        public DateTimeOffset Time;
+
+        public RaidAlertEvent(PlayerModel player, List<string> items)
+        {
+            PlayerId = player.Id;
+            PlayerName = player.Name;
+            Position = player.Position;
+            Items = items;
+            Time = DateTimeOffset.UtcNow;
+        }
+    }
 }

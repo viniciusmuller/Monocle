@@ -29,6 +29,7 @@ namespace Monocle.Services
         PersistenceFactory Persistence { get; set; }
         AuditLogService AuditLog { get; set; }
         CombatLogService CombatLog { get; set; }
+        RaidDetectionService RaidDetection { get; set; }
 
         JsonSerializerSettings SerializationSettings;
 
@@ -41,6 +42,7 @@ namespace Monocle.Services
             Persistence = new PersistenceFactory(config);
             AuditLog = new AuditLogService(Persistence.AuditLog());
             CombatLog = new CombatLogService(Persistence.CombatLog(), config.CombatLogWindowSeconds);
+            RaidDetection = new RaidDetectionService(config.RaidDetectionEnabled, config.RaidAlertCooldownSeconds);
 
             SerializationSettings = new JsonSerializerSettings
             {
@@ -277,6 +279,13 @@ namespace Monocle.Services
                 case RequestType.Players:
                     var playerModels = UnturnedService.GetPlayers();
                     BuildMessageAndSend(socket, ServerMessageType.Players, playerModels);
+
+                    // Raid detection runs off the players snapshot the panel already polls.
+                    foreach (var raid in RaidDetection.Scan(playerModels))
+                    {
+                        var raidMessage = BuildMessage(ServerMessageType.RaidAlert, raid);
+                        BroadcastEvent(raidMessage);
+                    }
                     return;
                 case RequestType.Structures:
                     // Structs are floors, walls, roofs, stairs, etc

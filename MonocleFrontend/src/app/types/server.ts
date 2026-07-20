@@ -19,6 +19,7 @@ export enum ServerMessageType {
   OnPlayerJoined = "OnPlayerJoined",
   OnPlayerLeft = "OnPlayerLeft",
   CombatLogAlert = "CombatLogAlert",
+  RaidAlert = "RaidAlert",
 
   // Errors
   InvalidRequestType = "InvalidRequestType",

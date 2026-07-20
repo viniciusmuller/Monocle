@@ -144,6 +144,19 @@ export class ServerDashboardComponent implements OnInit {
       const event = this.buildEvent(new Date(), `⚠️ Combat log suspeito: ${who}`);
       this.eventLog = [event, ...this.eventLog];
     })
+
+    this.websocketService.onRaidAlert.subscribe(raid => {
+      const items = raid.items.join(', ');
+      this.snackBar.open(`🚨 Possível raid: ${raid.playerName} carregando ${items}`, 'OK', {
+        horizontalPosition: 'right',
+        verticalPosition: 'top',
+        duration: 12000,
+        panelClass: 'raid-alert-snackbar',
+      });
+
+      const event = this.buildEvent(new Date(), `🚨 Possível raid: ${raid.playerName} (${items})`);
+      this.eventLog = [event, ...this.eventLog];
+    })
   }
 
   watchPlayer(id: PlayerId) {

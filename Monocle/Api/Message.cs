@@ -30,6 +30,7 @@ namespace Monocle.Api
         OnPlayerJoined,
         OnPlayerLeft,
         CombatLogAlert,
+        RaidAlert,
 
         // Errors
         InvalidRequestType,

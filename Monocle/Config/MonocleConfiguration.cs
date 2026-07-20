@@ -42,6 +42,11 @@ namespace Monocle.Config
         // suspected combat log. 0 disables detection.
         public int CombatLogWindowSeconds { get; set; }
 
+        // Raid alert: warn staff when a player carries a detonator + explosive charges.
+        public bool RaidDetectionEnabled { get; set; }
+        // Don't re-alert for the same player again within this many seconds.
+        public int RaidAlertCooldownSeconds { get; set; }
+
         public void LoadDefaults()
         {
             var defaultAdmin = new AuthorizedUser()
@@ -64,6 +69,8 @@ namespace Monocle.Config
             DataDirectory = null;
             Database = new MonocleDatabaseConfiguration();
             CombatLogWindowSeconds = 15;
+            RaidDetectionEnabled = true;
+            RaidAlertCooldownSeconds = 60;
         }
     }
 

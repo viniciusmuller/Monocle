@@ -1,4 +1,5 @@
 import { AuthorizedUserType } from "./enums";
+import { Position } from "./models";
 
 export interface PlayerScreenshotResponse {
     playerId: string;
@@ -15,6 +16,14 @@ export interface AuditEntry {
     action: string;          // RequestType name
     targetPlayer?: string;
     params?: string;         // raw JSON of the request data
+}
+
+export interface RaidAlert {
+    playerId: string;
+    playerName: string;
+    position: Position;
+    items: string[];
+    time: string;      // ISO UTC
 }
 
 export interface CombatLogEvent {

@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { ServerMessage, ServerMessageType } from 'src/app/types/server';
 import { Barricade, Item, ItemAssetInfo, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle, VehicleAssetInfo } from 'src/app/types/models';
-import { AuditEntry, CombatLogEvent, PlayerScreenshotResponse, SuccesfulAuthenticationResponse } from '../types/responses';
+import { AuditEntry, CombatLogEvent, PlayerScreenshotResponse, RaidAlert, SuccesfulAuthenticationResponse } from '../types/responses';
 import { RequestType } from '../types/requests';
 import { InternalServerError, UnauthorizedError, UserNotFoundError } from '../types/errors';
 
@@ -38,6 +38,7 @@ export class WebsocketService {
   public onPlayerJoin: Subject<PlayerJoinOrLeave> = new Subject();
   public onPlayerDeath: Subject<PlayerDeath> = new Subject();
   public onCombatLogAlert: Subject<CombatLogEvent> = new Subject();
+  public onRaidAlert: Subject<RaidAlert> = new Subject();
 
   // Errors
   public internalServerError: Subject<InternalServerError> = new Subject();
@@ -100,6 +101,9 @@ export class WebsocketService {
 
       case ServerMessageType.CombatLogAlert:
         return this.onCombatLogAlert.next(message.data as CombatLogEvent);
+
+      case ServerMessageType.RaidAlert:
+        return this.onRaidAlert.next(message.data as RaidAlert);
 
       case ServerMessageType.OnPlayerDeath:
         return this.onPlayerDeath.next(message.data as PlayerDeath);
