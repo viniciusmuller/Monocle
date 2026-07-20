@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { v4 as createId } from 'uuid';
 
 import { Barricade, Base, BaseType, Structure } from '../../../types/models';
 
@@ -36,7 +35,7 @@ export class BaseClusteringService {
         structures: [],
         barricades: [],
         position: { x: 0, y: 0, z: 0 },
-        trackId: createId(),
+        trackId: crypto.randomUUID(),
       };
       groups.set(groupId, group);
       return group;
@@ -73,7 +72,7 @@ export class BaseClusteringService {
         },
         structures: [structure],
         barricades: [],
-        trackId: createId(),
+        trackId: crypto.randomUUID(),
         ...(structure.groupId === this.noGroupId
           ? { ownerId: structure.ownerId }
           : { groupId: structure.groupId }),
