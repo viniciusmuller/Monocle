@@ -9,13 +9,14 @@ import { ScreenshotDialogComponent } from '../screenshot-dialog/screenshot-dialo
 import { MatDialog } from '@angular/material/dialog';
 import * as uuid from 'uuid';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
-import { MatSnackBar, _SnackBarContainer } from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { BroadcastDialogComponent } from '../components/broadcast-dialog/broadcast-dialog.component';
 import { AuditLogDialogComponent } from '../components/audit-log-dialog/audit-log-dialog.component';
 import { CombatLogDialogComponent } from '../components/combat-log-dialog/combat-log-dialog.component';
 import { EconomyDialogComponent } from '../components/economy-dialog/economy-dialog.component';
 
 @Component({
+  standalone: false,
   selector: 'app-server-dashboard',
   templateUrl: './server-dashboard.component.html',
   styleUrls: ['./server-dashboard.component.scss']

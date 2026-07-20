@@ -9,16 +9,18 @@
 @include mat.core();
 
 // Define a dark theme with custom colors
-$MonocleFrontend-primary: mat.define-palette(mat.$purple-palette, 400);
-$MonocleFrontend-accent: mat.define-palette(mat.$cyan-palette, 400);
-$MonocleFrontend-warn: mat.define-palette(mat.$red-palette, 400);
-
-// Create the dark theme
-$MonocleFrontend-theme: mat.define-dark-theme((
+$MonocleFrontend-theme: mat.define-theme((
   color: (
-    primary: $MonocleFrontend-primary,
-    accent: $MonocleFrontend-accent,
-    warn: $MonocleFrontend-warn,
+    theme-type: dark,
+    primary: mat.$violet-palette,
+    tertiary: mat.$cyan-palette,
+  ),
+  typography: (
+    plain-family: Inter,
+    brand-family: Inter,
+  ),
+  density: (
+    scale: 0,
   )
 ));
 

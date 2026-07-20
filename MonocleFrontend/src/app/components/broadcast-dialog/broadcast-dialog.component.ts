@@ -8,6 +8,7 @@ export interface BroadcastDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-broadcast-dialog',
   templateUrl: './broadcast-dialog.component.html',
   styleUrls: ['./broadcast-dialog.component.scss']

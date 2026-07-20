@@ -9,6 +9,7 @@ export interface SpawnVehicleDialogData {
 }
 
 @Component({
+  standalone: false,
     selector: 'app-spawn-vehicle-dialog',
     templateUrl: './spawn-vehicle-dialog.component.html',
     styleUrls: ['./spawn-vehicle-dialog.component.scss']

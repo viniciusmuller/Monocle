@@ -3,6 +3,7 @@ import * as _ from 'lodash';
 import { Player, PlayerId } from '../types/models';
 
 @Component({
+  standalone: false,
   selector: 'app-players-display',
   templateUrl: './players-display.component.html',
   styleUrls: ['./players-display.component.scss']

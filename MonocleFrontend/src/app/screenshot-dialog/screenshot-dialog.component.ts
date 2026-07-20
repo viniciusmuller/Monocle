@@ -6,6 +6,7 @@ interface ScreenshotDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-screenshot-dialog',
   templateUrl: './screenshot-dialog.component.html',
   styleUrls: ['./screenshot-dialog.component.scss']

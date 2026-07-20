@@ -9,6 +9,7 @@ import { TeleportDialogComponent } from '../components/teleport-dialog/teleport-
 import { SpawnVehicleDialogComponent } from '../components/spawn-vehicle-dialog/spawn-vehicle-dialog.component';
 
 @Component({
+  standalone: false,
   selector: 'app-player',
   templateUrl: './player.component.html',
   styleUrls: ['./player.component.scss']

@@ -2,6 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { PlayerMessage } from '../types/models';
 
 @Component({
+  standalone: false,
   selector: 'app-chat',
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.scss']

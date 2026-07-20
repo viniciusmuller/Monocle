@@ -11,6 +11,7 @@ export interface TeleportDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-teleport-dialog',
   templateUrl: './teleport-dialog.component.html',
   styleUrls: ['./teleport-dialog.component.scss']

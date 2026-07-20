@@ -3,6 +3,7 @@ import { ItemRarity, ItemType } from '../types/enums';
 import { Item, WeaponAttachmentsModel } from '../types/models';
 
 @Component({
+  standalone: false,
   selector: 'app-item',
   templateUrl: './item.component.html',
   styleUrls: ['./item.component.scss']

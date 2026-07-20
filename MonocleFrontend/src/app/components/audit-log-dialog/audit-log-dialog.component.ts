@@ -5,6 +5,7 @@ import { WebsocketService } from 'src/app/services/websocket.service';
 import { AuditEntry } from 'src/app/types/responses';
 
 @Component({
+  standalone: false,
   selector: 'app-audit-log-dialog',
   templateUrl: './audit-log-dialog.component.html',
   styleUrls: ['./audit-log-dialog.component.scss']

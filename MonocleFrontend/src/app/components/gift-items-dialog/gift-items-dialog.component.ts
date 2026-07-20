@@ -8,6 +8,7 @@ export interface GiftItemsDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-gift-items-dialog',
   templateUrl: './gift-items-dialog.component.html',
   styleUrls: ['./gift-items-dialog.component.scss']

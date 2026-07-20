@@ -5,6 +5,7 @@ import { WebsocketService } from 'src/app/services/websocket.service';
 import { CombatLogEvent } from 'src/app/types/responses';
 
 @Component({
+  standalone: false,
   selector: 'app-combat-log-dialog',
   templateUrl: './combat-log-dialog.component.html',
   styleUrls: ['./combat-log-dialog.component.scss']

@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { formatDistanceToNow } from 'date-fns';
 
 @Pipe({
+  standalone: false,
     name: 'timeAgo'
 })
 export class TimeAgoPipe implements PipeTransform {

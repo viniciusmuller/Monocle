@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Item } from '../types/models';
 
 @Component({
+  standalone: false,
   selector: 'app-player-inventory',
   templateUrl: './player-inventory.component.html',
   styleUrls: ['./player-inventory.component.scss']

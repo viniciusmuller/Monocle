@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Barricade, Item } from '../types/models';
 
 @Component({
+  standalone: false,
   selector: 'app-barricade',
   templateUrl: './barricade.component.html',
   styleUrls: ['./barricade.component.scss']

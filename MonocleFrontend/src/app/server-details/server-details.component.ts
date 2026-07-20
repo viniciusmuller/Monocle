@@ -3,6 +3,7 @@ import { ServerInfo } from '../types/models';
 import { WebsocketService } from '../services/websocket.service';
 
 @Component({
+  standalone: false,
   selector: 'app-server-details',
   templateUrl: './server-details.component.html',
   styleUrls: ['./server-details.component.scss']

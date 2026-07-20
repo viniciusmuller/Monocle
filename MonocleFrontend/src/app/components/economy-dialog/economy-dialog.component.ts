@@ -9,6 +9,7 @@ export interface EconomyDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-economy-dialog',
   templateUrl: './economy-dialog.component.html',
   styleUrls: ['./economy-dialog.component.scss']

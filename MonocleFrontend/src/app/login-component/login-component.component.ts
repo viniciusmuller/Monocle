@@ -4,6 +4,7 @@ import { AuthenticationRequest } from '../types/requests';
 import { environment } from 'src/environments/environment';
 
 @Component({
+  standalone: false,
   selector: 'app-login-component',
   templateUrl: './login-component.component.html',
   styleUrls: ['./login-component.component.scss']
