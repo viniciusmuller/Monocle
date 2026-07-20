@@ -10,7 +10,7 @@ import { Item, WeaponAttachmentsModel } from '../types/models';
 export class ItemComponent implements OnInit {
   @Input() item!: Item;
   @Input() description?: string;
-  @Input() userCanModerate?: boolean;
+  @Input() userCanAdminister?: boolean;
   @Output() onDestroy = new EventEmitter<Item>();
 
   weaponAttachments?: Item[];

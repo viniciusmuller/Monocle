@@ -1,6 +1,7 @@
 export enum AuthorizedUserType {
     Observer = "Observer",
-    Administrator = "Administrator"
+    Administrator = "Administrator",
+    Moderator = "Moderator"
 }
 
 export enum ChatMode {

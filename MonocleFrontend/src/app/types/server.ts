@@ -22,6 +22,7 @@ export enum ServerMessageType {
   UserNotFound = "UserNotFound",
   InvalidRequestData = "InvalidRequestData",
   InternalServerError = "InternalServerError",
+  Unauthorized = "Unauthorized",
 }
 
 export interface ServerMessage<T> {

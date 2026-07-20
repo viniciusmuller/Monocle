@@ -31,16 +31,17 @@
                     <div [ngSwitch]="selectedEntity.type">
                         <div *ngSwitchCase="selectedEntityType.Player">
                             <app-player (onWatchRequest)="watchPlayer($event)" [userCanModerate]="userCanModerate()"
+                                [userCanAdminister]="userCanAdminister()"
                                 [player]="getSelectedPlayer()" [serverInfo]="serverInfo" [allPlayers]="players" (banRequested)="banPlayer($event)"
                                 (kickRequested)="kickPlayer($event)" (itemDestroyRequested)="destroyItem($event)">
                             </app-player>
                         </div>
                         <div *ngSwitchCase="selectedEntityType.Vehicle">
-                            <app-vehicle [userCanModerate]="userCanModerate()" [vehicle]="getSelectedVehicle()"
+                            <app-vehicle [userCanAdminister]="userCanAdminister()" [vehicle]="getSelectedVehicle()"
                                 (onEmitDestroy)="destroyVehicle($event)"></app-vehicle>
                         </div>
                         <div *ngSwitchCase="selectedEntityType.Base">
-                            <app-base [base]="getSelectedBase()" [userCanModerate]="userCanModerate()"
+                            <app-base [base]="getSelectedBase()" [userCanAdminister]="userCanAdminister()"
                                 [barricades]="getSelectedBase()?.barricades"
                                 [structures]="getSelectedBase()?.structures"
                                 (destroyItemRequested)="destroyItem($event)"></app-base>

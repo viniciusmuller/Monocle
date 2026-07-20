@@ -27,15 +27,15 @@
 
         <app-player-inventory 
             [items]="weaponAttachments"
-            [userCanModerate]="userCanModerate"
+            [userCanAdminister]="userCanAdminister"
             [canAddItems]="false"
             (onItemDestroy)="destroyItem($event)"
         ></app-player-inventory>
     </mat-expansion-panel>
 
-    <button 
-        *ngIf="userCanModerate"
-        mat-raised-button 
+    <button
+        *ngIf="userCanAdminister"
+        mat-raised-button
         color="warn" 
         (click)="destroyItem(item)"
     >Remove</button>

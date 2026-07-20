@@ -7,7 +7,7 @@ import { ServerMessage, ServerMessageType } from 'src/app/types/server';
 import { Barricade, Item, ItemAssetInfo, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle, VehicleAssetInfo } from 'src/app/types/models';
 import { PlayerScreenshotResponse, SuccesfulAuthenticationResponse } from '../types/responses';
 import { RequestType } from '../types/requests';
-import { InternalServerError, UserNotFoundError } from '../types/errors';
+import { InternalServerError, UnauthorizedError, UserNotFoundError } from '../types/errors';
 
 export interface ServerResponse {
   type: string;
@@ -39,6 +39,7 @@ export class WebsocketService {
   // Errors
   public internalServerError: Subject<InternalServerError> = new Subject();
   public userNotFound: Subject<UserNotFoundError> = new Subject();
+  public unauthorized: Subject<UnauthorizedError> = new Subject();
 
   public connect(host: string, port: number, ssl: boolean) {
     let protocol = ssl ? "wss" : "ws";
@@ -103,6 +104,9 @@ export class WebsocketService {
 
       case ServerMessageType.UserNotFound:
         return this.userNotFound.next(message.data as UserNotFoundError);
+
+      case ServerMessageType.Unauthorized:
+        return this.unauthorized.next(message.data as UnauthorizedError);
     }
   }
 

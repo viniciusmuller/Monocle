@@ -29,4 +29,18 @@ namespace Monocle.Api
             UserId = userId;
         }
     }
+
+    class UnauthorizedError
+    {
+        public RequestType RequestType;
+        public AuthorizedUserType Role;
+        public string Message;
+
+        public UnauthorizedError(RequestType requestType, AuthorizedUserType role)
+        {
+            RequestType = requestType;
+            Role = role;
+            Message = $"Role '{role}' is not authorized to perform '{requestType}'.";
+        }
+    }
 }

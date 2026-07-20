@@ -33,6 +33,7 @@ namespace Monocle.Api
         UserNotFound,
         InvalidRequestData,
         InternalServerError,
+        Unauthorized,
     }
 
     internal class ServerMessage<D>

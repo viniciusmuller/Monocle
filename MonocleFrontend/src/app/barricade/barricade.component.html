@@ -23,7 +23,7 @@
 
             <app-player-inventory 
                 [items]="barricade.items" 
-                [userCanModerate]="userCanModerate"
+                [userCanAdminister]="userCanAdminister"
                 [canAddItems]="true"
                 (onItemDestroy)="emitDestroyItem($event)"
             ></app-player-inventory>

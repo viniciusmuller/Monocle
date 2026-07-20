@@ -7,3 +7,9 @@ export interface InternalServerError {
 export interface UserNotFoundError {
     userId: string;
 }
+
+export interface UnauthorizedError {
+    requestType: string;
+    role: string;
+    message: string;
+}

@@ -8,7 +8,7 @@ import { Barricade, Item } from '../types/models';
 })
 export class BarricadeComponent implements OnInit {
   @Input() barricade?: Barricade;
-  @Input() userCanModerate?: boolean;
+  @Input() userCanAdminister?: boolean;
   @Output() destroyItem = new EventEmitter<Item>()
 
   round(number: number): number {

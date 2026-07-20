@@ -8,7 +8,7 @@ import { Vehicle } from '../types/models';
 })
 export class VehicleComponent implements OnInit {
   @Input() vehicle?: Vehicle;
-  @Input() userCanModerate?: boolean;
+  @Input() userCanAdminister?: boolean;
   @Output() onEmitDestroy = new EventEmitter<Vehicle>();
 
   round(number: number): number {

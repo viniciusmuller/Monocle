@@ -7,10 +7,14 @@ using System.Threading.Tasks;
 
 namespace Monocle.Api
 {
+    // Values are pinned so that adding roles never remaps existing configuration files.
+    // The numeric order is NOT privilege order (Moderator is added last but ranks below
+    // Administrator); privilege is defined by Permissions.CapabilityOf, which authorization uses.
     public enum AuthorizedUserType
     {
-        Observer,
-        Administrator
+        Observer = 0,
+        Administrator = 1,
+        Moderator = 2,
     }
 
     enum ChatMode

@@ -14,7 +14,7 @@
         <p>Position: ({{round(vehicle.position.x)}}, {{round(vehicle.position.y)}}, {{round(vehicle.position.z)}})</p>
 
         <div id="moderation-buttons">
-            <ng-container *ngIf="userCanModerate">
+            <ng-container *ngIf="userCanAdminister">
                 <button mat-raised-button (click)="emitDestroy()" color="warn">Destroy</button>
             </ng-container>
         </div>

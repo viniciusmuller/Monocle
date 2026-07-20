@@ -131,10 +131,22 @@ namespace Monocle.Services
 
         void HandleMessage(IWebSocketConnection socket, string payload)
         {
-            var isAuthenticated = LoggedInUsers.ContainsKey(socket.ConnectionInfo.Id);
+            var isAuthenticated = LoggedInUsers.TryGetValue(socket.ConnectionInfo.Id, out var session);
             var type = GetRequestType(payload) ?? RequestType.Unknown;
             if (isAuthenticated)
             {
+                var (_, user) = session;
+
+                // Authorization is enforced on the server: the frontend only hides controls,
+                // so a forged frame from a lower-privileged session must be rejected here.
+                if (type != RequestType.Unknown && !Permissions.IsAllowed(user.Type, type))
+                {
+                    Logger.Log($"Denied '{type}' for user {user.Username} (role {user.Type})");
+                    var denied = BuildMessage(ServerMessageType.Unauthorized, new UnauthorizedError(type, user.Type));
+                    SendMessage(socket, denied);
+                    return;
+                }
+
                 try
                 {
                     ServeRequest(socket, type, payload);
@@ -206,8 +218,6 @@ namespace Monocle.Services
                     BuildMessageAndSend(socket, ServerMessageType.ServerInfo, serverInfo);
                     return;
                 case RequestType.PlayerScreenshot:
-                    // TODO: Validate user permissions
-
                     var request = DeserializeRequest<PlayerScreenshotRequest>(payload);
                     var userId = request?.Data?.UserId;
 

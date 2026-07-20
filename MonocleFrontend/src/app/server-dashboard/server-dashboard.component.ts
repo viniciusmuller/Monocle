@@ -399,7 +399,16 @@ export class ServerDashboardComponent implements OnInit {
     return;
   }
 
+  // Moderation actions: screenshot, kick, ban, broadcast/warn. Available to moderators and admins.
   userCanModerate(): boolean {
+    const role = this.authenticationData?.userType;
+    return role == AuthorizedUserType.Administrator || role == AuthorizedUserType.Moderator;
+  }
+
+  // Administrative actions: give/spawn/teleport/heal/clear/destroy/set-time. Admins only.
+  // These gates mirror the server-side authorization in Monocle/Api/Permissions.cs; the server
+  // enforces them regardless, so hiding the controls is UX, not the security boundary.
+  userCanAdminister(): boolean {
     return this.authenticationData?.userType == AuthorizedUserType.Administrator;
   }
 

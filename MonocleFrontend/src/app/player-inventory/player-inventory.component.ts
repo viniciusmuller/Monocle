@@ -9,7 +9,7 @@ import { Item } from '../types/models';
 // TODO: This should be called something like item-list
 export class PlayerInventoryComponent implements OnInit {
   @Input() items!: Item[];
-  @Input() userCanModerate?: boolean;
+  @Input() userCanAdminister?: boolean;
   @Input() canAddItems?: boolean;
   @Output() onItemDestroy = new EventEmitter<Item>();
   @Output() onAddItem = new EventEmitter<void>();

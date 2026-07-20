@@ -8,7 +8,7 @@ import { Barricade, Base, Item, Structure } from '../types/models';
 })
 export class BaseComponent implements OnInit {
   @Input() base?: Base;
-  @Input() userCanModerate?: boolean;
+  @Input() userCanAdminister?: boolean;
   @Input() structures?: Structure[];
   @Input() barricades?: Barricade[];
   @Output() destroyItemRequested = new EventEmitter<Item>();

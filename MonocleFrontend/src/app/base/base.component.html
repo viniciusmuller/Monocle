@@ -28,7 +28,7 @@
             <ng-container *ngFor="let barricade of barricades; trackBy: trackBarricade">
                 <app-barricade 
                     [barricade]="barricade"
-                    [userCanModerate]="userCanModerate"
+                    [userCanAdminister]="userCanAdminister"
                     (destroyItem)="emitDestroyItem($event)"
                 ></app-barricade>
             </ng-container>

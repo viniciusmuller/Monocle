@@ -14,6 +14,7 @@ import { SpawnVehicleDialogComponent } from '../components/spawn-vehicle-dialog/
 export class PlayerComponent implements OnInit {
   @Input() player?: Player;
   @Input() userCanModerate?: boolean;
+  @Input() userCanAdminister?: boolean;
   @Input() serverInfo?: ServerInfo;
   @Input() allPlayers?: Player[];
   @Output() onWatchRequest = new EventEmitter<PlayerId>();
@@ -25,10 +26,7 @@ export class PlayerComponent implements OnInit {
     private dialog: MatDialog,
     private websocketService: WebsocketService
   ) { }
-  ngOnInit(): void {
-    console.log('PlayerComponent ngOnInit - userCanModerate:', this.userCanModerate);
-    console.log('PlayerComponent ngOnInit - player:', this.player);
-  }
+  ngOnInit(): void { }
 
   round(number: number): number {
     return Math.round(number)

@@ -5,7 +5,7 @@
 
         <!-- Action Buttons - Moved to top for better discoverability -->
         <div class="player-actions">
-            <div class="action-section">
+            <div class="action-section" *ngIf="userCanAdminister">
                 <span class="section-label">Game Actions</span>
                 <div class="action-buttons-horizontal">
                     <button mat-raised-button color="accent" (click)="openTeleportDialog()">
@@ -29,7 +29,7 @@
                 </div>
             </div>
 
-            <div class="action-section">
+            <div class="action-section" *ngIf="userCanModerate">
                 <span class="section-label">Moderation</span>
                 <div class="action-buttons-horizontal">
                     <button mat-raised-button color="primary" (click)="emitWatchPlayer()">
@@ -45,7 +45,7 @@
             </div>
         </div>
 
-        <mat-divider *ngIf="userCanModerate" style="margin: 16px 0;"></mat-divider>
+        <mat-divider *ngIf="userCanModerate || userCanAdminister" style="margin: 16px 0;"></mat-divider>
 
         <div class="player-stats">
             <div class="stat-item">
@@ -91,7 +91,7 @@
                 </mat-panel-title>
             </mat-expansion-panel-header>
 
-            <app-player-inventory [items]="player.items" [userCanModerate]="userCanModerate" [canAddItems]="true"
+            <app-player-inventory [items]="player.items" [userCanAdminister]="userCanAdminister" [canAddItems]="true"
                 (onItemDestroy)="emitItemDestroyRequested($event)"
                 (onAddItem)="openGiftItemsDialog()"></app-player-inventory>
         </mat-expansion-panel>
