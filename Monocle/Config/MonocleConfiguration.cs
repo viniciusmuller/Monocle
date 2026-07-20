@@ -28,6 +28,11 @@ namespace Monocle.Config
         // Force re-authentication after a session has been open this long. 0 = never expire.
         public int SessionTimeoutMinutes { get; set; }
 
+        // Directory where Monocle persists data (audit log, combat log, player history).
+        // Relative paths resolve from the Unturned server's working directory. If null/empty
+        // it defaults to "Rocket/Plugins/Monocle/data".
+        public string? DataDirectory { get; set; }
+
         public void LoadDefaults()
         {
             var defaultAdmin = new AuthorizedUser()
@@ -47,6 +52,7 @@ namespace Monocle.Config
             CertificatePassword = null;
             LoginLockoutSeconds = 300;
             SessionTimeoutMinutes = 720;
+            DataDirectory = null;
         }
     }
 

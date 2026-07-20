@@ -2,6 +2,7 @@
 using Monocle.Api;
 using Monocle.Config;
 using Monocle.Models;
+using Monocle.Persistence;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Rocket.Core.Logging;
@@ -24,6 +25,7 @@ namespace Monocle.Services
         MonocleConfiguration Config { get; set; }
         UnturnedService UnturnedService { get; set; }
         LoginAttemptTracker LoginAttempts { get; set; }
+        MonocleStorage Storage { get; set; }
 
         JsonSerializerSettings SerializationSettings;
 
@@ -33,6 +35,7 @@ namespace Monocle.Services
             LoggedInUsers = new();
             UnturnedService = unturnedService;
             LoginAttempts = new LoginAttemptTracker(config.MaxFailedLoginAttempts, config.LoginLockoutSeconds);
+            Storage = new MonocleStorage(config.DataDirectory);
 
             SerializationSettings = new JsonSerializerSettings
             {
