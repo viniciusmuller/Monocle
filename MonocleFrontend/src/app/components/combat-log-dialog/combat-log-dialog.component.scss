@@ -1,0 +1,65 @@
+.cl-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cl-msg {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--color-text-secondary, #888);
+}
+
+.cl-card {
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-left: 4px solid #e53935; // pending = red
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+
+  &.reviewed {
+    border-left-color: #43a047; // reviewed = green
+    opacity: 0.75;
+  }
+}
+
+.cl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.cl-player {
+  font-weight: 600;
+}
+
+.cl-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #e53935;
+  color: #fff;
+
+  &.reviewed {
+    background: #43a047;
+  }
+}
+
+.cl-body {
+  font-size: 13px;
+  display: grid;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.cl-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cl-note {
+  flex: 1;
+}

@@ -33,6 +33,8 @@ namespace Monocle.Api
         ClearPlayerInventory,
         AllVehicles,
         GetAuditLog,
+        GetCombatLog,
+        MarkCombatLogReviewed,
     }
 
     internal class LoginRequest
@@ -126,6 +128,20 @@ namespace Monocle.Api
         public string? AdminUser { get; set; }     // filter by admin (optional)
         public string? TargetPlayer { get; set; }  // filter by target player (optional)
         public int Limit { get; set; } = 500;
+    }
+
+    internal class GetCombatLogRequest
+    {
+        public string? PlayerId { get; set; }       // filter by player (optional)
+        public DateTime? From { get; set; }         // disconnect-time range (optional)
+        public DateTime? To { get; set; }
+        public int Limit { get; set; } = 500;
+    }
+
+    internal class MarkCombatLogReviewedRequest
+    {
+        public string? Id { get; set; }             // combat log event id
+        public string? Note { get; set; }           // staff decision note
     }
 
     internal class BaseRequest<T>

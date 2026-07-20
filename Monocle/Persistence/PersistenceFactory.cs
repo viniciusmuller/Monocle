@@ -45,5 +45,8 @@ namespace Monocle.Persistence
 
         public IAuditLogRepository AuditLog()
             => _useDatabase ? new MySqlAuditLogRepository(_db!) : new JsonAuditLogRepository(_jsonStorage);
+
+        public ICombatLogRepository CombatLog()
+            => _useDatabase ? new MySqlCombatLogRepository(_db!) : new JsonCombatLogRepository(_jsonStorage);
     }
 }

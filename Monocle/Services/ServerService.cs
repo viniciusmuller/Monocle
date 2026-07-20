@@ -10,6 +10,7 @@ using Rocket.Unturned;
 using Rocket.Unturned.Events;
 using Rocket.Unturned.Player;
 using SDG.Unturned;
+using Steamworks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +28,7 @@ namespace Monocle.Services
         LoginAttemptTracker LoginAttempts { get; set; }
         PersistenceFactory Persistence { get; set; }
         AuditLogService AuditLog { get; set; }
+        CombatLogService CombatLog { get; set; }
 
         JsonSerializerSettings SerializationSettings;
 
@@ -38,6 +40,7 @@ namespace Monocle.Services
             LoginAttempts = new LoginAttemptTracker(config.MaxFailedLoginAttempts, config.LoginLockoutSeconds);
             Persistence = new PersistenceFactory(config);
             AuditLog = new AuditLogService(Persistence.AuditLog());
+            CombatLog = new CombatLogService(Persistence.CombatLog(), config.CombatLogWindowSeconds);
 
             SerializationSettings = new JsonSerializerSettings
             {
@@ -125,6 +128,30 @@ namespace Monocle.Services
                 var @event = EventHandlers.PlayerJoinedOrLeft(player);
                 var message = BuildMessage(ServerMessageType.OnPlayerLeft, @event);
                 BroadcastEvent(message);
+
+                // Combat-log detection: did this player disconnect right after PvP damage?
+                var combat = CombatLog.HandleDisconnect(player.CSteamID.ToString(), player.DisplayName);
+                if (combat != null)
+                {
+                    Logger.Log($"Suspected combat log: {combat.PlayerName} ({combat.PlayerId})");
+                    var alert = BuildMessage(ServerMessageType.CombatLogAlert, combat);
+                    BroadcastEvent(alert);
+                }
+            };
+
+            // ⚠️ Confirm this Rocket event signature against your RocketMod build. The
+            // `killer` CSteamID is the attacker; PvP is inferred from it resolving to a
+            // different connected player (zombie/animal/environment damage has no player killer).
+            UnturnedPlayerEvents.OnPlayerDamaged += (UnturnedPlayer player, ref EDeathCause cause,
+                ref ELimb limb, ref CSteamID killer, ref UnityEngine.Vector3 direction,
+                ref float damage, ref float times, ref bool canDamage) =>
+            {
+                if (killer != CSteamID.Nil && killer != player.CSteamID && Utils.TryGetPlayer(killer, out var attacker))
+                {
+                    CombatLog.RegisterPvpDamage(
+                        player.CSteamID.ToString(), player.DisplayName,
+                        killer.ToString(), attacker.player.name);
+                }
             };
         }
 
@@ -412,6 +439,25 @@ namespace Monocle.Services
                         auditReq?.Data?.Limit ?? 500
                     );
                     BuildMessageAndSend(socket, ServerMessageType.AuditLog, entries);
+                    return;
+                case RequestType.GetCombatLog:
+                    var combatReq = DeserializeRequest<GetCombatLogRequest>(payload);
+                    var combatEntries = CombatLog.Query(
+                        combatReq?.Data?.PlayerId,
+                        combatReq?.Data?.From,
+                        combatReq?.Data?.To,
+                        combatReq?.Data?.Limit ?? 500
+                    );
+                    BuildMessageAndSend(socket, ServerMessageType.CombatLog, combatEntries);
+                    return;
+                case RequestType.MarkCombatLogReviewed:
+                    var reviewReq = DeserializeRequest<MarkCombatLogReviewedRequest>(payload);
+                    if (reviewReq?.Data?.Id != null)
+                    {
+                        CombatLog.MarkReviewed(reviewReq.Data.Id, reviewReq.Data.Note);
+                    }
+                    // Return the refreshed list so the panel updates.
+                    BuildMessageAndSend(socket, ServerMessageType.CombatLog, CombatLog.Query(null, null, null, 500));
                     return;
                 case RequestType.Unknown:
                     BuildMessageAndSend(socket, ServerMessageType.InvalidRequestType, "The request type was not provided or invalid");

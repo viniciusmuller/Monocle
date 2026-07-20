@@ -25,6 +25,9 @@
                     <button mat-raised-button color="primary" *ngIf="userCanModerate()" (click)="openAuditLogDialog()">
                         <mat-icon>history</mat-icon> Audit Log
                     </button>
+                    <button mat-raised-button color="warn" *ngIf="userCanModerate()" (click)="openCombatLogDialog()">
+                        <mat-icon>gpp_maybe</mat-icon> Combat Log
+                    </button>
                 </div>
                 <app-server-details [serverInfo]="serverInfo"
                     [totalPlayers]="players?.length ?? 0"></app-server-details>

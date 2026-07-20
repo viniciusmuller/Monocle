@@ -46,6 +46,8 @@ namespace Monocle.Api
             { RequestType.BanPlayer, Capability.Moderate },
             { RequestType.BroadcastMessage, Capability.Moderate },
             { RequestType.GetAuditLog, Capability.Moderate },
+            { RequestType.GetCombatLog, Capability.Moderate },
+            { RequestType.MarkCombatLogReviewed, Capability.Moderate },
 
             // Administer
             { RequestType.GivePlayerItem, Capability.Administer },

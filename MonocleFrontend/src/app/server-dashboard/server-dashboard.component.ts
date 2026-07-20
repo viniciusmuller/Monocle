@@ -12,6 +12,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
 import { MatSnackBar, _SnackBarContainer } from '@angular/material/snack-bar';
 import { BroadcastDialogComponent } from '../components/broadcast-dialog/broadcast-dialog.component';
 import { AuditLogDialogComponent } from '../components/audit-log-dialog/audit-log-dialog.component';
+import { CombatLogDialogComponent } from '../components/combat-log-dialog/combat-log-dialog.component';
 
 @Component({
   selector: 'app-server-dashboard',
@@ -130,6 +131,19 @@ export class ServerDashboardComponent implements OnInit {
       const event = this.buildEvent(deathEvent.time, message);
       this.eventLog = [event, ...this.eventLog];
     })
+
+    this.websocketService.onCombatLogAlert.subscribe(combat => {
+      const opponent = combat.opponentName || combat.opponentId || 'desconhecido';
+      const who = combat.playerName || combat.playerId;
+      this.snackBar.open(`⚠️ Combat log suspeito: ${who} (oponente: ${opponent})`, 'Ver', {
+        horizontalPosition: 'right',
+        verticalPosition: 'top',
+        duration: 10000,
+      }).onAction().subscribe(() => this.openCombatLogDialog());
+
+      const event = this.buildEvent(new Date(), `⚠️ Combat log suspeito: ${who}`);
+      this.eventLog = [event, ...this.eventLog];
+    })
   }
 
   watchPlayer(id: PlayerId) {
@@ -159,6 +173,13 @@ export class ServerDashboardComponent implements OnInit {
 
   openAuditLogDialog() {
     this.screenshotDialog.open(AuditLogDialogComponent, {
+      width: '900px',
+      maxHeight: '85vh',
+    });
+  }
+
+  openCombatLogDialog() {
+    this.screenshotDialog.open(CombatLogDialogComponent, {
       width: '900px',
       maxHeight: '85vh',
     });

@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { ServerMessage, ServerMessageType } from 'src/app/types/server';
 import { Barricade, Item, ItemAssetInfo, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle, VehicleAssetInfo } from 'src/app/types/models';
-import { AuditEntry, PlayerScreenshotResponse, SuccesfulAuthenticationResponse } from '../types/responses';
+import { AuditEntry, CombatLogEvent, PlayerScreenshotResponse, SuccesfulAuthenticationResponse } from '../types/responses';
 import { RequestType } from '../types/requests';
 import { InternalServerError, UnauthorizedError, UserNotFoundError } from '../types/errors';
 
@@ -30,12 +30,14 @@ export class WebsocketService {
   public onGetAllItems: Subject<ItemAssetInfo[]> = new Subject();
   public onGetAllVehicles: Subject<VehicleAssetInfo[]> = new Subject();
   public onGetAuditLog: Subject<AuditEntry[]> = new Subject();
+  public onGetCombatLog: Subject<CombatLogEvent[]> = new Subject();
 
   // Events
   public onPlayerMessage: Subject<PlayerMessage> = new Subject();
   public onPlayerLeft: Subject<PlayerJoinOrLeave> = new Subject();
   public onPlayerJoin: Subject<PlayerJoinOrLeave> = new Subject();
   public onPlayerDeath: Subject<PlayerDeath> = new Subject();
+  public onCombatLogAlert: Subject<CombatLogEvent> = new Subject();
 
   // Errors
   public internalServerError: Subject<InternalServerError> = new Subject();
@@ -89,9 +91,15 @@ export class WebsocketService {
       case ServerMessageType.AuditLog:
         return this.onGetAuditLog.next(message.data as AuditEntry[]);
 
+      case ServerMessageType.CombatLog:
+        return this.onGetCombatLog.next(message.data as CombatLogEvent[]);
+
       // Events
       case ServerMessageType.OnPlayerMessage:
         return this.onPlayerMessage.next(message.data as PlayerMessage);
+
+      case ServerMessageType.CombatLogAlert:
+        return this.onCombatLogAlert.next(message.data as CombatLogEvent);
 
       case ServerMessageType.OnPlayerDeath:
         return this.onPlayerDeath.next(message.data as PlayerDeath);
@@ -201,6 +209,14 @@ export class WebsocketService {
 
   public getAuditLog(adminUser?: string, targetPlayer?: string, limit: number = 500) {
     this.sendRequestType(RequestType.GetAuditLog, { adminUser, targetPlayer, limit });
+  }
+
+  public getCombatLog(playerId?: string, limit: number = 500) {
+    this.sendRequestType(RequestType.GetCombatLog, { playerId, limit });
+  }
+
+  public markCombatLogReviewed(id: string, note?: string) {
+    this.sendRequestType(RequestType.MarkCombatLogReviewed, { id, note });
   }
 
   private sendRequestType<T>(type: RequestType, data: T) {

@@ -25,6 +25,8 @@ export enum RequestType {
   ClearPlayerInventory = "ClearPlayerInventory",
   AllVehicles = "AllVehicles",
   GetAuditLog = "GetAuditLog",
+  GetCombatLog = "GetCombatLog",
+  MarkCombatLogReviewed = "MarkCombatLogReviewed",
 }
 
 // TODO: This is doing more than the necessary (should have only username and password)

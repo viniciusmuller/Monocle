@@ -11,12 +11,14 @@ export enum ServerMessageType {
   AllItems = "AllItems",
   AllVehicles = "AllVehicles",
   AuditLog = "AuditLog",
+  CombatLog = "CombatLog",
 
   // Events
   OnPlayerDeath = "OnPlayerDeath",
   OnPlayerMessage = "OnPlayerMessage",
   OnPlayerJoined = "OnPlayerJoined",
   OnPlayerLeft = "OnPlayerLeft",
+  CombatLogAlert = "CombatLogAlert",
 
   // Errors
   InvalidRequestType = "InvalidRequestType",

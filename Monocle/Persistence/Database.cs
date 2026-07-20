@@ -42,7 +42,7 @@ namespace Monocle.Persistence
 
             Execute(connection, @"
                 CREATE TABLE IF NOT EXISTS monocle_combat_log (
-                    id                 BIGINT AUTO_INCREMENT PRIMARY KEY,
+                    id                 CHAR(36) PRIMARY KEY,
                     player_id          VARCHAR(32) NOT NULL,
                     player_name        VARCHAR(64) NULL,
                     opponent_id        VARCHAR(32) NULL,

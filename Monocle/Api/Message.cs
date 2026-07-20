@@ -22,12 +22,14 @@ namespace Monocle.Api
         AllItems,
         AllVehicles,
         AuditLog,
+        CombatLog,
 
         // Events
         OnPlayerDeath,
         OnPlayerMessage,
         OnPlayerJoined,
         OnPlayerLeft,
+        CombatLogAlert,
 
         // Errors
         InvalidRequestType,

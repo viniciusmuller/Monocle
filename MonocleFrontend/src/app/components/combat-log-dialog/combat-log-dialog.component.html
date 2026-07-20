@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>Combat Log — casos suspeitos</h2>
+
+<mat-dialog-content>
+  <div class="cl-filters">
+    <mat-form-field appearance="outline">
+      <mat-label>Filtrar por jogador (SteamID)</mat-label>
+      <input matInput [(ngModel)]="filterPlayer" (keyup.enter)="refresh()" placeholder="Opcional">
+    </mat-form-field>
+    <button mat-raised-button color="primary" (click)="refresh()">
+      <mat-icon>refresh</mat-icon> Atualizar
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="cl-msg">Carregando…</div>
+  <div *ngIf="!loading && entries.length === 0" class="cl-msg">Nenhum caso registrado.</div>
+
+  <div *ngFor="let entry of entries" class="cl-card" [class.reviewed]="entry.reviewed">
+    <div class="cl-head">
+      <span class="cl-player">{{ entry.playerName || entry.playerId }}</span>
+      <span class="cl-badge" *ngIf="!entry.reviewed">Pendente</span>
+      <span class="cl-badge reviewed" *ngIf="entry.reviewed">Revisado</span>
+    </div>
+    <div class="cl-body">
+      <div><strong>Oponente:</strong> {{ entry.opponentName || entry.opponentId || '—' }}</div>
+      <div><strong>Último dano PvP:</strong> {{ entry.lastPvpDamageAt }}</div>
+      <div><strong>Desconectou:</strong> {{ entry.disconnectedAt }}</div>
+      <div *ngIf="entry.staffNote"><strong>Nota:</strong> {{ entry.staffNote }}</div>
+    </div>
+    <div class="cl-actions" *ngIf="!entry.reviewed">
+      <mat-form-field appearance="outline" class="cl-note">
+        <mat-label>Decisão / nota da staff</mat-label>
+        <input matInput [(ngModel)]="noteDrafts[entry.id]" placeholder="Opcional">
+      </mat-form-field>
+      <button mat-raised-button color="accent" (click)="markReviewed(entry)">
+        <mat-icon>done</mat-icon> Marcar como revisado
+      </button>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onClose()">Fechar</button>
+</mat-dialog-actions>

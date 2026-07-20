@@ -38,6 +38,10 @@ namespace Monocle.Config
         // DataDirectory so the plugin always loads.
         public MonocleDatabaseConfiguration Database { get; set; } = null!;
 
+        // A disconnect within this many seconds of taking/dealing PvP damage is flagged as a
+        // suspected combat log. 0 disables detection.
+        public int CombatLogWindowSeconds { get; set; }
+
         public void LoadDefaults()
         {
             var defaultAdmin = new AuthorizedUser()
@@ -59,6 +63,7 @@ namespace Monocle.Config
             SessionTimeoutMinutes = 720;
             DataDirectory = null;
             Database = new MonocleDatabaseConfiguration();
+            CombatLogWindowSeconds = 15;
         }
     }
 

@@ -16,3 +16,15 @@ export interface AuditEntry {
     targetPlayer?: string;
     params?: string;         // raw JSON of the request data
 }
+
+export interface CombatLogEvent {
+    id: string;
+    playerId: string;
+    playerName?: string;
+    opponentId?: string;
+    opponentName?: string;
+    lastPvpDamageAt: string;   // ISO UTC
+    disconnectedAt: string;    // ISO UTC
+    reviewed: boolean;
+    staffNote?: string;
+}
