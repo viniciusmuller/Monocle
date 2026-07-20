@@ -108,7 +108,7 @@
                 <span class="stat-label">Kicks / Avisos:</span>
                 <span class="stat-value">{{ history.kickCount }} / {{ history.warnCount }}</span>
               </div>
-              @if (history.recentConnections?.length) {
+              @if (history.recentConnections.length) {
                 <div class="history-connections">
                   <span class="stat-label">Últimas conexões:</span>
                   <ul>
@@ -169,4 +169,3 @@
     </mat-card>
   }
 </mat-card>
-
