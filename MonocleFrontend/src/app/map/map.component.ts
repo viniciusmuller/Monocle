@@ -2,9 +2,11 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  NgZone,
   OnDestroy,
   ViewEncapsulation,
   effect,
+  inject,
   input,
   output,
   signal,
@@ -25,6 +27,8 @@ type MarkerKind = 'players' | 'vehicles' | 'bases' | 'incidents';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapComponent implements AfterViewInit, OnDestroy {
+  private readonly zone = inject(NgZone);
+
   readonly players = input<Player[] | undefined>([]);
   readonly vehicles = input<Vehicle[] | undefined>([]);
   readonly bases = input<Base[] | undefined>([]);
@@ -158,7 +162,9 @@ export class MapComponent implements AfterViewInit, OnDestroy {
       keyboard: true,
       riseOnHover: true,
     }).addTo(this.map);
-    if (onClick) marker.on('click', onClick);
+    if (onClick) {
+      marker.getElement()?.addEventListener('click', () => this.zone.run(onClick));
+    }
     this.markers.push(marker);
   }
 

@@ -44,7 +44,4 @@ export class EntityInspectorComponent {
     return 'directions_car';
   }
 
-  healthPercent(value: number): number {
-    return Math.min(100, Math.max(0, value));
-  }
 }

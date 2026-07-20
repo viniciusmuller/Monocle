@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, forwardRef } from '@angular/core';
 import { ItemRarity, ItemType } from '../types/enums';
 import { Item, WeaponAttachmentsModel } from '../types/models';
 import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
@@ -10,7 +10,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-item',
     templateUrl: './item.component.html',
     styleUrls: ['./item.component.scss'],
-    imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, PlayerInventoryComponent, MatButton]
+    imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, forwardRef(() => PlayerInventoryComponent), MatButton]
 })
 export class ItemComponent implements OnInit {
   @Input() item!: Item;

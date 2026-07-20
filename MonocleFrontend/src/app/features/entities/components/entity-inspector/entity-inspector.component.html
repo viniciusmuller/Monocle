@@ -34,9 +34,9 @@
       </div>
 
       <div class="metric-list">
-        <div class="metric"><div><span>Integridade</span><strong>{{ selectedVehicle.health }}%</strong></div><span class="progress"><i [style.width.%]="healthPercent(selectedVehicle.health)"></i></span></div>
-        <div class="metric"><div><span>Combustível</span><strong>{{ selectedVehicle.fuel }}%</strong></div><span class="progress progress--blue"><i [style.width.%]="healthPercent(selectedVehicle.fuel)"></i></span></div>
-        <div class="metric"><div><span>Bateria</span><strong>{{ selectedVehicle.battery }}%</strong></div><span class="progress progress--violet"><i [style.width.%]="healthPercent(selectedVehicle.battery)"></i></span></div>
+        <div class="metric"><div><span>Integridade</span><strong>{{ selectedVehicle.health | number:'1.0-0' }}</strong></div></div>
+        <div class="metric"><div><span>Combustível</span><strong>{{ selectedVehicle.fuel | number:'1.0-0' }}</strong></div></div>
+        <div class="metric"><div><span>Bateria</span><strong>{{ selectedVehicle.battery | number:'1.0-0' }}</strong></div></div>
       </div>
 
       <dl class="property-list">
@@ -65,6 +65,8 @@
           (itemDestroyRequested)="itemDestroyRequested.emit($event)" />
       } @placeholder {
         <div class="empty-state empty-state--compact"><span class="button-spinner"></span><span>Carregando gerenciamento…</span></div>
+      } @error {
+        <div class="empty-state empty-state--compact"><mat-icon>error</mat-icon><strong>Não foi possível abrir o jogador</strong><span>Tente selecionar novamente.</span></div>
       }
     } @else if (base(); as selectedBase) {
       @defer (when base()) {
@@ -76,6 +78,8 @@
           (destroyItemRequested)="itemDestroyRequested.emit($event)" />
       } @placeholder {
         <div class="empty-state empty-state--compact"><span class="button-spinner"></span><span>Carregando gerenciamento…</span></div>
+      } @error {
+        <div class="empty-state empty-state--compact"><mat-icon>error</mat-icon><strong>Não foi possível abrir a base</strong><span>Tente selecionar novamente.</span></div>
       }
     } @else {
       <div class="empty-state">

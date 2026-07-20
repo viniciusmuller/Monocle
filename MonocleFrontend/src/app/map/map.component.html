@@ -17,10 +17,10 @@
     <div id="monocle-game-map" [attr.aria-busy]="!mapImageUrl()"></div>
 
     <div class="map-filter" aria-label="Filtros do mapa">
-      <button type="button" [class.is-active]="visibility().players" (click)="toggle('players')"><span class="legend-dot legend-dot--player"></span>Jogadores <b>{{ players()?.length ?? 0 }}</b></button>
-      <button type="button" [class.is-active]="visibility().vehicles" (click)="toggle('vehicles')"><span class="legend-dot legend-dot--vehicle"></span>Veículos <b>{{ vehicles()?.length ?? 0 }}</b></button>
-      <button type="button" [class.is-active]="visibility().bases" (click)="toggle('bases')"><span class="legend-dot legend-dot--base"></span>Bases <b>{{ bases()?.length ?? 0 }}</b></button>
-      <button type="button" [class.is-active]="visibility().incidents" (click)="toggle('incidents')"><span class="legend-dot legend-dot--incident"></span>Incidentes <b>{{ incidents().length }}</b></button>
+      <button type="button" [attr.aria-pressed]="visibility().players" [class.is-active]="visibility().players" (click)="toggle('players')"><span class="legend-dot legend-dot--player"></span>Jogadores <b>{{ players()?.length ?? 0 }}</b></button>
+      <button type="button" [attr.aria-pressed]="visibility().vehicles" [class.is-active]="visibility().vehicles" (click)="toggle('vehicles')"><span class="legend-dot legend-dot--vehicle"></span>Veículos <b>{{ vehicles()?.length ?? 0 }}</b></button>
+      <button type="button" [attr.aria-pressed]="visibility().bases" [class.is-active]="visibility().bases" (click)="toggle('bases')"><span class="legend-dot legend-dot--base"></span>Bases <b>{{ bases()?.length ?? 0 }}</b></button>
+      <button type="button" [attr.aria-pressed]="visibility().incidents" [class.is-active]="visibility().incidents" (click)="toggle('incidents')"><span class="legend-dot legend-dot--incident"></span>Incidentes <b>{{ incidents().length }}</b></button>
     </div>
   </div>
 </section>
