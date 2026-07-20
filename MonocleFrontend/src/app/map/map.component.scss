@@ -1,46 +1,40 @@
-::ng-deep .mat-card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-::ng-deep .mat-card-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.map-frame {
-  flex: 1;
-  border: 2px solid var(--color-border-bright);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.3);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
-  min-height: 600px;
-  height: 100%;
-  position: relative;
-  display: flex;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(135deg, rgba(157, 78, 221, 0.1) 0%, rgba(0, 217, 255, 0.1) 100%);
-    pointer-events: none;
-    z-index: 0;
-  }
-}
-
-#map {
-  flex: 1;
-  height: 100% !important;
-  width: 100% !important;
-  min-height: 600px;
-  position: relative;
-  z-index: 1;
+.monocle-map { min-height: 540px; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--surface-panel); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.monocle-map__header { min-height: 62px; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); }
+.monocle-map__header h2 { margin: 2px 0 0; font-size: 14px; font-weight: 680; }
+.monocle-map__sync { display: flex; align-items: center; gap: 7px; color: var(--text-tertiary); font-size: 9px; text-transform: uppercase; letter-spacing: .07em; }
+.monocle-map__sync span { width: 6px; height: 6px; border-radius: 50%; background: var(--status-success); }
+.monocle-map__canvas { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #101419; }
+#monocle-game-map { width: 100%; height: 100%; min-height: 476px; z-index: 1; background: #101419; }
+.map-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; align-content: center; gap: 12px; color: var(--text-tertiary); font-size: 11px; background: var(--surface-panel); }
+.map-filter { position: absolute; z-index: 500; right: 12px; bottom: 12px; left: 12px; padding: 7px; display: flex; align-items: center; justify-content: center; gap: 4px; background: color-mix(in srgb, var(--surface-elevated) 88%, transparent); border: 1px solid var(--border-default); border-radius: 10px; box-shadow: var(--shadow-md); backdrop-filter: blur(14px); }
+.map-filter button { min-height: 30px; padding: 0 9px; display: flex; align-items: center; gap: 6px; color: var(--text-tertiary); background: transparent; border: 1px solid transparent; border-radius: 7px; font: inherit; font-size: 9px; font-weight: 560; cursor: pointer; }
+.map-filter button:hover { color: var(--text-primary); background: var(--surface-hover); }
+.map-filter button.is-active { color: var(--text-primary); background: var(--surface-active); border-color: var(--border-subtle); }
+.map-filter button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.map-filter b { color: var(--text-tertiary); font-size: 8px; font-weight: 650; }
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); }
+.legend-dot--player { background: var(--accent-cyan); }
+.legend-dot--vehicle { background: var(--accent-blue); }
+.legend-dot--base { background: var(--accent-primary); }
+.legend-dot--incident { background: var(--status-critical); }
+.leaflet-control-zoom { overflow: hidden; border: 1px solid var(--border-default) !important; border-radius: 9px !important; box-shadow: var(--shadow-sm) !important; }
+.leaflet-control-zoom a { color: var(--text-secondary) !important; background: color-mix(in srgb, var(--surface-elevated) 92%, transparent) !important; border-color: var(--border-subtle) !important; }
+.map-entity-marker-container { background: transparent; border: 0; }
+.map-entity-marker { width: 29px; height: 29px; display: grid; place-items: center; color: #e7fbff; background: color-mix(in srgb, var(--accent-cyan) 78%, #071018); border: 2px solid color-mix(in srgb, var(--accent-cyan) 62%, white); border-radius: 50%; box-shadow: 0 5px 12px rgba(0,0,0,.42), 0 0 0 3px rgba(8,16,24,.65); transition: transform 140ms ease, box-shadow 140ms ease; }
+.map-entity-marker .material-symbols-outlined { font-size: 16px; font-variation-settings: 'FILL' 1, 'wght' 550, 'GRAD' 0, 'opsz' 20; }
+.map-entity-marker:hover, .map-entity-marker.is-selected { transform: scale(1.16); z-index: 2; }
+.map-entity-marker.is-selected { box-shadow: 0 0 0 3px var(--surface-canvas), 0 0 0 6px color-mix(in srgb, var(--accent-primary) 72%, white), 0 6px 16px rgba(0,0,0,.5); }
+.map-entity-marker--vehicle { color: #eef5ff; background: color-mix(in srgb, var(--accent-blue) 72%, #071018); border-color: color-mix(in srgb, var(--accent-blue) 62%, white); border-radius: 8px; }
+.map-entity-marker--base, .map-entity-marker--base-large { color: #f5efff; background: color-mix(in srgb, var(--accent-primary) 72%, #0b0713); border-color: color-mix(in srgb, var(--accent-primary) 62%, white); border-radius: 9px 9px 13px 13px; }
+.map-entity-marker--base-large { width: 33px; height: 33px; }
+.map-entity-marker--incident { color: #fff1f2; background: color-mix(in srgb, var(--status-critical) 78%, #16070a); border-color: #ffb4bd; border-radius: 9px; transform: rotate(45deg); animation: incident-pulse 2s ease-out infinite; }
+.map-entity-marker--incident .material-symbols-outlined { transform: rotate(-45deg); }
+.map-entity-marker.is-muted { filter: grayscale(1); opacity: .5; }
+@keyframes incident-pulse { 0%, 100% { box-shadow: 0 5px 12px rgba(0,0,0,.42), 0 0 0 3px rgba(8,16,24,.65); } 50% { box-shadow: 0 5px 12px rgba(0,0,0,.42), 0 0 0 7px color-mix(in srgb, var(--status-critical) 18%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .map-entity-marker--incident { animation: none; } }
+@media (max-width: 640px) {
+  .monocle-map { min-height: 480px; }
+  #monocle-game-map { min-height: 416px; }
+  .map-filter { justify-content: flex-start; overflow-x: auto; }
+  .map-filter button { flex: 0 0 auto; }
 }
