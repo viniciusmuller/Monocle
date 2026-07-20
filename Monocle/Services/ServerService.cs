@@ -30,6 +30,7 @@ namespace Monocle.Services
         AuditLogService AuditLog { get; set; }
         CombatLogService CombatLog { get; set; }
         RaidDetectionService RaidDetection { get; set; }
+        DiscordWebhookService Discord { get; set; }
 
         JsonSerializerSettings SerializationSettings;
 
@@ -43,6 +44,7 @@ namespace Monocle.Services
             AuditLog = new AuditLogService(Persistence.AuditLog());
             CombatLog = new CombatLogService(Persistence.CombatLog(), config.CombatLogWindowSeconds);
             RaidDetection = new RaidDetectionService(config.RaidDetectionEnabled, config.RaidAlertCooldownSeconds);
+            Discord = new DiscordWebhookService(config);
 
             SerializationSettings = new JsonSerializerSettings
             {
@@ -65,6 +67,7 @@ namespace Monocle.Services
                 socket.OnClose = () => HandleClose(socket);
                 socket.OnMessage = message => HandleMessage(socket, message);
             });
+            Discord.NotifyServerStatus(up: true);
         }
 
         private WebSocketServer ConfigureServer()
@@ -93,6 +96,7 @@ namespace Monocle.Services
 
         public void Stop()
         {
+            Discord.NotifyServerStatus(up: false);
             if (SocketServer != null)
             {
                 Logger.Log($"Stopping server...");
@@ -138,6 +142,7 @@ namespace Monocle.Services
                     Logger.Log($"Suspected combat log: {combat.PlayerName} ({combat.PlayerId})");
                     var alert = BuildMessage(ServerMessageType.CombatLogAlert, combat);
                     BroadcastEvent(alert);
+                    Discord.NotifyCombatLog(combat);
                 }
             };
 
@@ -213,7 +218,9 @@ namespace Monocle.Services
                 // the responsible admin. Reads (including viewing the audit log) are skipped.
                 if (Permissions.IsAuditable(type))
                 {
-                    AuditLog.Record(user.Username ?? "unknown", type.ToString(), payload);
+                    var entry = AuditLog.Record(user.Username ?? "unknown", type.ToString(), payload);
+                    if (entry != null)
+                        Discord.NotifyAdminAction(entry.AdminUser, entry.Action, entry.TargetPlayer);
                 }
 
                 try
@@ -285,6 +292,7 @@ namespace Monocle.Services
                     {
                         var raidMessage = BuildMessage(ServerMessageType.RaidAlert, raid);
                         BroadcastEvent(raidMessage);
+                        Discord.NotifyRaid(raid);
                     }
                     return;
                 case RequestType.Structures:

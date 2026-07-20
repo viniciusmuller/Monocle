@@ -47,6 +47,13 @@ namespace Monocle.Config
         // Don't re-alert for the same player again within this many seconds.
         public int RaidAlertCooldownSeconds { get; set; }
 
+        // Discord webhook notifications. Empty URL disables all of them.
+        public string? DiscordWebhookUrl { get; set; }
+        public bool DiscordNotifyRaid { get; set; }
+        public bool DiscordNotifyCombatLog { get; set; }
+        public bool DiscordNotifyServerStatus { get; set; }
+        public bool DiscordNotifyAdminActions { get; set; }
+
         public void LoadDefaults()
         {
             var defaultAdmin = new AuthorizedUser()
@@ -71,6 +78,11 @@ namespace Monocle.Config
             CombatLogWindowSeconds = 15;
             RaidDetectionEnabled = true;
             RaidAlertCooldownSeconds = 60;
+            DiscordWebhookUrl = null;
+            DiscordNotifyRaid = true;
+            DiscordNotifyCombatLog = true;
+            DiscordNotifyServerStatus = true;
+            DiscordNotifyAdminActions = false;
         }
     }
 

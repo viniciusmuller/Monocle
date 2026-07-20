@@ -21,7 +21,8 @@ namespace Monocle.Services
 
         // Record an action given the raw request payload. The data object is stored as-is
         // (params), and a best-effort target player is pulled from common id fields.
-        public void Record(string adminUser, string action, string rawPayload)
+        // Returns the stored entry (for downstream use like Discord), or null on failure.
+        public AuditEntry? Record(string adminUser, string action, string rawPayload)
         {
             try
             {
@@ -39,12 +40,15 @@ namespace Monocle.Services
                         (string?)data["userId"];
                 }
 
-                _repository.Append(new AuditEntry(adminUser, action, targetPlayer, paramsJson));
+                var entry = new AuditEntry(adminUser, action, targetPlayer, paramsJson);
+                _repository.Append(entry);
+                return entry;
             }
             catch (Exception ex)
             {
                 // Auditing must never break the action itself; log and move on.
                 Logger.Log($"Failed to write audit entry for {action} by {adminUser}: {ex.Message}");
+                return null;
             }
         }
 
