@@ -26,6 +26,7 @@ namespace Monocle.Services
         UnturnedService UnturnedService { get; set; }
         LoginAttemptTracker LoginAttempts { get; set; }
         MonocleStorage Storage { get; set; }
+        AuditLogService AuditLog { get; set; }
 
         JsonSerializerSettings SerializationSettings;
 
@@ -36,6 +37,7 @@ namespace Monocle.Services
             UnturnedService = unturnedService;
             LoginAttempts = new LoginAttemptTracker(config.MaxFailedLoginAttempts, config.LoginLockoutSeconds);
             Storage = new MonocleStorage(config.DataDirectory);
+            AuditLog = new AuditLogService(Storage);
 
             SerializationSettings = new JsonSerializerSettings
             {
@@ -176,6 +178,13 @@ namespace Monocle.Services
                     var denied = BuildMessage(ServerMessageType.Unauthorized, new UnauthorizedError(type, user.Type));
                     SendMessage(socket, denied);
                     return;
+                }
+
+                // Audit powerful/destructive actions before dispatch, tying the action to
+                // the responsible admin. Reads (including viewing the audit log) are skipped.
+                if (Permissions.IsAuditable(type))
+                {
+                    AuditLog.Record(user.Username ?? "unknown", type.ToString(), payload);
                 }
 
                 try
@@ -394,6 +403,15 @@ namespace Monocle.Services
                     {
                         UnturnedService.ClearPlayerInventory(clearInvReq.Data.PlayerId ?? "");
                     }
+                    return;
+                case RequestType.GetAuditLog:
+                    var auditReq = DeserializeRequest<GetAuditLogRequest>(payload);
+                    var entries = AuditLog.Query(
+                        auditReq?.Data?.AdminUser,
+                        auditReq?.Data?.TargetPlayer,
+                        auditReq?.Data?.Limit ?? 500
+                    );
+                    BuildMessageAndSend(socket, ServerMessageType.AuditLog, entries);
                     return;
                 case RequestType.Unknown:
                     BuildMessageAndSend(socket, ServerMessageType.InvalidRequestType, "The request type was not provided or invalid");

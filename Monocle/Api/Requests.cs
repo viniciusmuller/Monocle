@@ -32,6 +32,7 @@ namespace Monocle.Api
         SpawnVehicle,
         ClearPlayerInventory,
         AllVehicles,
+        GetAuditLog,
     }
 
     internal class LoginRequest
@@ -118,6 +119,13 @@ namespace Monocle.Api
     internal class ClearPlayerInventoryRequest
     {
         public string? PlayerId { get; set; }
+    }
+
+    internal class GetAuditLogRequest
+    {
+        public string? AdminUser { get; set; }     // filter by admin (optional)
+        public string? TargetPlayer { get; set; }  // filter by target player (optional)
+        public int Limit { get; set; } = 500;
     }
 
     internal class BaseRequest<T>

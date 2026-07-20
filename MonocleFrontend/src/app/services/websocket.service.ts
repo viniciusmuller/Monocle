@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { ServerMessage, ServerMessageType } from 'src/app/types/server';
 import { Barricade, Item, ItemAssetInfo, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle, VehicleAssetInfo } from 'src/app/types/models';
-import { PlayerScreenshotResponse, SuccesfulAuthenticationResponse } from '../types/responses';
+import { AuditEntry, PlayerScreenshotResponse, SuccesfulAuthenticationResponse } from '../types/responses';
 import { RequestType } from '../types/requests';
 import { InternalServerError, UnauthorizedError, UserNotFoundError } from '../types/errors';
 
@@ -29,6 +29,7 @@ export class WebsocketService {
   public onGetGameMap: Subject<string> = new Subject();
   public onGetAllItems: Subject<ItemAssetInfo[]> = new Subject();
   public onGetAllVehicles: Subject<VehicleAssetInfo[]> = new Subject();
+  public onGetAuditLog: Subject<AuditEntry[]> = new Subject();
 
   // Events
   public onPlayerMessage: Subject<PlayerMessage> = new Subject();
@@ -84,6 +85,9 @@ export class WebsocketService {
 
       case ServerMessageType.AllVehicles:
         return this.onGetAllVehicles.next(message.data as VehicleAssetInfo[]);
+
+      case ServerMessageType.AuditLog:
+        return this.onGetAuditLog.next(message.data as AuditEntry[]);
 
       // Events
       case ServerMessageType.OnPlayerMessage:
@@ -193,6 +197,10 @@ export class WebsocketService {
 
   public clearPlayerInventory(playerId: string) {
     this.sendRequestType(RequestType.ClearPlayerInventory, { playerId });
+  }
+
+  public getAuditLog(adminUser?: string, targetPlayer?: string, limit: number = 500) {
+    this.sendRequestType(RequestType.GetAuditLog, { adminUser, targetPlayer, limit });
   }
 
   private sendRequestType<T>(type: RequestType, data: T) {

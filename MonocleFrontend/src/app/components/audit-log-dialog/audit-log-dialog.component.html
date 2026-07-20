@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>Audit Log</h2>
+
+<mat-dialog-content>
+  <div class="audit-filters">
+    <mat-form-field appearance="outline">
+      <mat-label>Filtrar por jogador (SteamID)</mat-label>
+      <input matInput [(ngModel)]="filterTarget" (keyup.enter)="refresh()" placeholder="Opcional">
+    </mat-form-field>
+    <button mat-raised-button color="primary" (click)="refresh()">
+      <mat-icon>refresh</mat-icon> Atualizar
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="audit-loading">Carregando…</div>
+
+  <div *ngIf="!loading && entries.length === 0" class="audit-empty">
+    Nenhuma ação registrada.
+  </div>
+
+  <table *ngIf="!loading && entries.length > 0" class="audit-table">
+    <thead>
+      <tr>
+        <th>Quando (UTC)</th>
+        <th>Admin</th>
+        <th>Ação</th>
+        <th>Alvo</th>
+        <th>Parâmetros</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let entry of entries">
+        <td>{{ entry.timestamp }}</td>
+        <td>{{ entry.adminUser }}</td>
+        <td>{{ entry.action }}</td>
+        <td>{{ entry.targetPlayer || '—' }}</td>
+        <td class="audit-params">{{ entry.params || '—' }}</td>
+      </tr>
+    </tbody>
+  </table>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onClose()">Fechar</button>
+</mat-dialog-actions>

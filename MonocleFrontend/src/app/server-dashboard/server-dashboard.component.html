@@ -19,8 +19,11 @@
             <div class="col-server">
                 <div class="server-header-actions"
                     style="margin-bottom: 10px; display: flex; justify-content: flex-end;">
-                    <button mat-raised-button color="accent" *ngIf="loggedIn" (click)="openBroadcastDialog()">
+                    <button mat-raised-button color="accent" *ngIf="userCanModerate()" (click)="openBroadcastDialog()">
                         <mat-icon>campaign</mat-icon> Broadcast Message
+                    </button>
+                    <button mat-raised-button color="primary" *ngIf="userCanModerate()" (click)="openAuditLogDialog()">
+                        <mat-icon>history</mat-icon> Audit Log
                     </button>
                 </div>
                 <app-server-details [serverInfo]="serverInfo"

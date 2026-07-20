@@ -45,6 +45,7 @@ namespace Monocle.Api
             { RequestType.KickPlayer, Capability.Moderate },
             { RequestType.BanPlayer, Capability.Moderate },
             { RequestType.BroadcastMessage, Capability.Moderate },
+            { RequestType.GetAuditLog, Capability.Moderate },
 
             // Administer
             { RequestType.GivePlayerItem, Capability.Administer },
@@ -66,5 +67,27 @@ namespace Monocle.Api
 
         public static bool IsAllowed(AuthorizedUserType role, RequestType type)
             => CapabilityOf(role) >= RequiredFor(type);
+
+        // Actions that change game state or invade a player's client, and so must be
+        // written to the audit log. Pure reads (including viewing the audit log) are not
+        // audited. Screenshot is included because it captures a player's screen.
+        private static readonly HashSet<RequestType> Auditable = new()
+        {
+            RequestType.KickPlayer,
+            RequestType.BanPlayer,
+            RequestType.BroadcastMessage,
+            RequestType.GivePlayerItem,
+            RequestType.SpawnVehicle,
+            RequestType.TeleportPlayer,
+            RequestType.HealPlayer,
+            RequestType.MaximizeSkills,
+            RequestType.ClearPlayerInventory,
+            RequestType.DestroyVehicle,
+            RequestType.DestroyItem,
+            RequestType.SetServerTime,
+            RequestType.PlayerScreenshot,
+        };
+
+        public static bool IsAuditable(RequestType type) => Auditable.Contains(type);
     }
 }

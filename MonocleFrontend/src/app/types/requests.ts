@@ -24,6 +24,7 @@ export enum RequestType {
   SpawnVehicle = "SpawnVehicle",
   ClearPlayerInventory = "ClearPlayerInventory",
   AllVehicles = "AllVehicles",
+  GetAuditLog = "GetAuditLog",
 }
 
 // TODO: This is doing more than the necessary (should have only username and password)

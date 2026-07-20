@@ -21,6 +21,7 @@ namespace Monocle.Api
         GameMap,
         AllItems,
         AllVehicles,
+        AuditLog,
 
         // Events
         OnPlayerDeath,

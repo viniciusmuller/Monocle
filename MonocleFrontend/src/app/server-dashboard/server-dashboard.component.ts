@@ -11,6 +11,7 @@ import * as uuid from 'uuid';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { MatSnackBar, _SnackBarContainer } from '@angular/material/snack-bar';
 import { BroadcastDialogComponent } from '../components/broadcast-dialog/broadcast-dialog.component';
+import { AuditLogDialogComponent } from '../components/audit-log-dialog/audit-log-dialog.component';
 
 @Component({
   selector: 'app-server-dashboard',
@@ -153,6 +154,13 @@ export class ServerDashboardComponent implements OnInit {
     this.screenshotDialog.open(BroadcastDialogComponent, {
       width: '400px',
       data: { players: this.players }
+    });
+  }
+
+  openAuditLogDialog() {
+    this.screenshotDialog.open(AuditLogDialogComponent, {
+      width: '900px',
+      maxHeight: '85vh',
     });
   }
 

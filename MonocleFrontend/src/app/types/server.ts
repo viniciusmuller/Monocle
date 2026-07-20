@@ -10,6 +10,7 @@ export enum ServerMessageType {
   GameMap = "GameMap",
   AllItems = "AllItems",
   AllVehicles = "AllVehicles",
+  AuditLog = "AuditLog",
 
   // Events
   OnPlayerDeath = "OnPlayerDeath",

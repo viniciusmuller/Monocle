@@ -8,3 +8,11 @@ export interface PlayerScreenshotResponse {
 export interface SuccesfulAuthenticationResponse {
     userType: AuthorizedUserType
 }
+
+export interface AuditEntry {
+    timestamp: string;       // ISO UTC
+    adminUser: string;
+    action: string;          // RequestType name
+    targetPlayer?: string;
+    params?: string;         // raw JSON of the request data
+}
