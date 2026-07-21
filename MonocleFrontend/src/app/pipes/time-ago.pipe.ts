@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 @Pipe({ name: 'timeAgo' })
 export class TimeAgoPipe implements PipeTransform {
@@ -7,11 +8,14 @@ export class TimeAgoPipe implements PipeTransform {
         if (!value) return '';
 
         try {
-            const date = typeof value === 'string' || typeof value === 'number'
-                ? new Date(value)
+            const normalizedValue = typeof value === 'string' && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value)
+                ? `${value}Z`
                 : value;
+            const date = typeof normalizedValue === 'string' || typeof normalizedValue === 'number'
+                ? new Date(normalizedValue)
+                : normalizedValue;
 
-            return formatDistanceToNow(date, { addSuffix: true });
+            return formatDistanceToNow(date, { addSuffix: true, locale: ptBR });
         } catch (error) {
             return '';
         }

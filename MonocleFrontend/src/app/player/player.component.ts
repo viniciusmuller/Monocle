@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { Subscription } from 'rxjs';
 import { Item, Player, PlayerId, ServerInfo } from '../types/models';
 import { PlayerRecord } from '../types/responses';
 import { WebsocketService } from '../services/websocket.service';
@@ -18,10 +18,14 @@ import { TimeAgoPipe } from '../pipes/time-ago.pipe';
     selector: 'app-player',
     templateUrl: './player.component.html',
     styleUrls: ['./player.component.scss'],
-    imports: [MatIcon, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, FormsModule, PlayerInventoryComponent, PlayerEquipmentComponent, TimeAgoPipe]
+    imports: [MatIcon, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, FormsModule, PlayerInventoryComponent, PlayerEquipmentComponent, TimeAgoPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PlayerComponent implements OnInit, OnChanges, OnDestroy {
+export class PlayerComponent implements OnChanges {
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly dialog = inject(MatDialog);
+  private readonly websocketService = inject(WebsocketService);
+  private activePlayerId?: PlayerId;
 
   @Input() player?: Player;
   @Input() userCanModerate?: boolean;
@@ -34,42 +38,36 @@ export class PlayerComponent implements OnInit, OnChanges, OnDestroy {
   @Output() itemDestroyRequested = new EventEmitter<Item>();
 
   history?: PlayerRecord | null;
+  historyStatus: 'idle' | 'loading' | 'ready' | 'empty' = 'idle';
   noteDraft = '';
-  private historySubscription?: Subscription;
 
-  constructor(
-    private dialog: MatDialog,
-    private websocketService: WebsocketService
-  ) { }
-
-  ngOnInit(): void {
-    this.historySubscription = this.websocketService.onGetPlayerHistory.subscribe(record => {
+  constructor() {
+    this.websocketService.onGetPlayerHistory
+      .pipe(takeUntilDestroyed())
+      .subscribe(record => {
       // Only apply the response if it belongs to the currently selected player.
-      if (!record || record.playerId === this.player?.id) {
+      if (this.activePlayerId && (!record || record.playerId === this.activePlayerId)) {
         this.history = record;
+        this.historyStatus = record ? 'ready' : 'empty';
         this.noteDraft = record?.notes ?? '';
-        this.changeDetector.detectChanges();
+        this.changeDetector.markForCheck();
       }
     });
-    this.fetchHistory();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['player']) {
-      this.history = undefined;
-      this.noteDraft = '';
-      this.fetchHistory();
-    }
-  }
+    const playerChange = changes['player'];
+    if (!playerChange) return;
 
-  ngOnDestroy(): void {
-    this.historySubscription?.unsubscribe();
-  }
+    const nextPlayerId = (playerChange.currentValue as Player | undefined)?.id;
+    if (nextPlayerId === this.activePlayerId) return;
 
-  private fetchHistory(): void {
-    if (this.player?.id) {
-      this.websocketService.getPlayerHistory(this.player.id);
-    }
+    this.activePlayerId = nextPlayerId;
+    this.history = undefined;
+    this.historyStatus = nextPlayerId ? 'loading' : 'idle';
+    this.noteDraft = '';
+
+    if (nextPlayerId) this.websocketService.getPlayerHistory(nextPlayerId);
   }
 
   saveNote(): void {
