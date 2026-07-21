@@ -29,6 +29,10 @@
 | P1 | Dialogs legados, parcialmente em inglês | Primitivas visuais compartilhadas e conteúdo em português | Resolvido |
 | P2 | Valores absolutos de veículo rotulados como `%` | Formatação numérica sem unidade inventada | Resolvido |
 | P2 | Filtros do mapa sem estado acessível | `aria-pressed` sincronizado ao filtro ativo | Resolvido |
+| P1 | Histórico solicitado novamente a cada atualização de jogadores | Carregamento vinculado ao ID selecionado, preservando o estado entre polls | Resolvido |
+| P2 | Inventário, equipamento, barricadas e estruturas mantinham UI legada | Listas, detalhes, estados vazios e ações unificados com o inspector | Resolvido |
+| P2 | Conteúdo expandido alongava toda a página | Inspector fixo na viewport com rolagem interna e comportamento responsivo | Resolvido |
+| P2 | Datas relativas em inglês e timestamps UTC interpretados como locais | Pipe localizado em português e normalização de ISO UTC sem offset | Resolvido |
 | P3 | Interface ligeiramente mais densa que a referência no viewport amplo | Aceito: preserva mais contexto operacional e a home escolhida da versão 1 | Oportunidade futura |
 
 ## Evidências
@@ -44,6 +48,34 @@
 - Comparação referência × implementação: `17-design-comparison.png`
 
 Todos os arquivos estão em `C:\Users\codando\.codex\visualizations\2026\07\20\019f8173-47f5-7482-b45b-e846a07b78ae\monocle-live-audit`.
+
+## Segunda rodada — gerenciamento de entidades
+
+- Viewport autenticado: 1880 × 1213, tema escuro, Washington, dados reais do servidor.
+- Veículo selecionado e ação destrutiva: `monocle-entity-iteration\03-vehicle-final.jpg`.
+- Base com barricada e armazenamento expandidos: `monocle-entity-iteration\04-base-expanded-final.jpg`.
+- Jogador com histórico aberto após 5,2 segundos de atualizações: `monocle-entity-iteration\05-player-history-final.jpg`.
+- Comparação completa com a referência: `monocle-entity-iteration\07-entities-full-comparison.png`.
+- Comparação focada do inspector: `monocle-entity-iteration\08-entities-focused-comparison.png`.
+
+### Superfícies de fidelidade
+
+- **Tipografia:** Inter, pesos e hierarquia preservados; textos auxiliares do inspector foram elevados para 9–10 px para reduzir fadiga sem perder densidade operacional.
+- **Espaçamento e ritmo:** padding de 20 px nos painéis, cards de métricas consistentes, agrupamento claro de contexto, ações, risco e conteúdo expansível. O inspector não altera mais a altura da página.
+- **Cores e tokens:** superfícies, bordas, violeta, azul, verde e vermelho continuam usando os tokens globais; contraste de estados e foco permanece consistente.
+- **Imagens e ícones:** mapa real preservado; nenhuma imagem fictícia foi adicionada. Material Symbols é usado de forma consistente para ações, entidades e estados.
+- **Conteúdo:** labels administrativos e datas relativas estão em português. IDs e nomes fornecidos pelo servidor permanecem sem tradução ou alteração.
+- **Responsividade e acessibilidade:** painel fixa e rola apenas no desktop; abaixo de 1180 px volta ao fluxo da página. Botões, accordions, foco e estados selecionados continuam navegáveis por teclado.
+
+### Interações validadas
+
+- Seleção semântica de jogador, veículo e base diretamente pelos marcadores do mapa.
+- Abertura de histórico, inventário, barricadas e armazenamento.
+- Histórico permaneceu expandido e não retornou a loading durante cinco ciclos de atualização de jogadores.
+- Datas relativas renderizadas em português e no passado correto.
+- Console do Chrome sem erros ou warnings após os fluxos.
+
+Após a segunda comparação não restaram diferenças P0, P1 ou P2. A implementação é intencionalmente um pouco mais densa que o mock por exibir controles administrativos reais; essa diferença permanece classificada como P3 aceitável.
 
 ## Resultado
 
