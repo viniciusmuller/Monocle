@@ -1,35 +1,52 @@
 @if (base; as selectedBase) {
   <div class="base-panel">
-    <section class="base-identity">
-      <span class="base-identity__icon">B</span>
-      <div><span class="section-eyebrow">Base detectada</span><h3>{{ selectedBase.groupId ? 'Base de grupo' : 'Base individual' }}</h3><small>{{ selectedBase.groupId || selectedBase.ownerId || 'Proprietário desconhecido' }}</small></div>
+    <section class="base-hero">
+      <span class="base-hero__icon"><mat-icon>home_work</mat-icon></span>
+      <div class="base-hero__identity">
+        <span class="section-eyebrow">Base detectada</span>
+        <h3>{{ selectedBase.groupId ? 'Base de grupo' : 'Base individual' }}</h3>
+        <small>{{ selectedBase.groupId || selectedBase.ownerId || 'Proprietário desconhecido' }}</small>
+      </div>
+      <span class="badge"><mat-icon>radar</mat-icon>Rastreada</span>
     </section>
 
-    <section class="base-metrics" aria-label="Resumo da base">
-      <article><span>Estruturas</span><strong>{{ structures?.length ?? 0 }}</strong></article>
-      <article><span>Barricadas</span><strong>{{ barricades?.length ?? 0 }}</strong></article>
+    <section class="base-stat-grid" aria-label="Resumo da base">
+      <article><mat-icon>foundation</mat-icon><span>Estruturas</span><strong>{{ structures?.length ?? 0 }}</strong></article>
+      <article><mat-icon>fence</mat-icon><span>Barricadas</span><strong>{{ barricades?.length ?? 0 }}</strong></article>
+      <article><mat-icon>widgets</mat-icon><span>Entidades</span><strong>{{ (structures?.length ?? 0) + (barricades?.length ?? 0) }}</strong></article>
     </section>
 
-    <dl class="base-properties">
-      @if (selectedBase.ownerId) { <div><dt>Proprietário</dt><dd>{{ selectedBase.ownerId }}</dd></div> }
-      @if (selectedBase.groupId) { <div><dt>Grupo</dt><dd>{{ selectedBase.groupId }}</dd></div> }
-      <div><dt>Posição</dt><dd>{{ round(selectedBase.position.x) }}, {{ round(selectedBase.position.y) }}, {{ round(selectedBase.position.z) }}</dd></div>
-    </dl>
+    <section class="base-context">
+      <header><div><span class="section-eyebrow">Identificação</span><h4>Dados da base</h4></div><mat-icon>location_on</mat-icon></header>
+      <dl>
+        @if (selectedBase.ownerId) { <div><dt>Proprietário</dt><dd title="{{ selectedBase.ownerId }}">{{ selectedBase.ownerId }}</dd></div> }
+        @if (selectedBase.groupId) { <div><dt>Grupo</dt><dd title="{{ selectedBase.groupId }}">{{ selectedBase.groupId }}</dd></div> }
+        <div><dt>Posição</dt><dd>{{ round(selectedBase.position.x) }}, {{ round(selectedBase.position.y) }}, {{ round(selectedBase.position.z) }}</dd></div>
+      </dl>
+    </section>
 
-    <mat-expansion-panel>
-      <mat-expansion-panel-header><mat-panel-title>Barricadas</mat-panel-title><mat-panel-description>{{ barricades?.length ?? 0 }} itens</mat-panel-description></mat-expansion-panel-header>
-      @for (barricade of barricades ?? []; track trackBarricade($index, barricade)) {
-        <app-barricade [barricade]="barricade" [userCanAdminister]="userCanAdminister" (destroyItem)="emitDestroyItem($event)" />
-      } @empty { <p class="base-panel__empty">Nenhuma barricada nesta base.</p> }
+    <mat-expansion-panel class="entity-accordion">
+      <mat-expansion-panel-header>
+        <mat-panel-title><span class="entity-accordion__title"><mat-icon>fence</mat-icon><span>Barricadas<small>Defesas, portas e armazenamentos</small></span></span><span class="entity-accordion__count">{{ barricades?.length ?? 0 }}</span></mat-panel-title>
+      </mat-expansion-panel-header>
+      <div class="base-entity-list">
+        @for (barricade of barricades ?? []; track trackBarricade($index, barricade)) {
+          <app-barricade [barricade]="barricade" [userCanAdminister]="userCanAdminister" (destroyItem)="emitDestroyItem($event)" />
+        } @empty { <div class="base-panel__empty"><mat-icon>fence</mat-icon><span>Nenhuma barricada nesta base.</span></div> }
+      </div>
     </mat-expansion-panel>
 
-    <mat-expansion-panel>
-      <mat-expansion-panel-header><mat-panel-title>Estruturas</mat-panel-title><mat-panel-description>{{ structures?.length ?? 0 }} itens</mat-panel-description></mat-expansion-panel-header>
-      @for (structure of structures ?? []; track trackStructure($index, structure)) {
-        <app-structure [structure]="structure" />
-      } @empty { <p class="base-panel__empty">Nenhuma estrutura nesta base.</p> }
+    <mat-expansion-panel class="entity-accordion">
+      <mat-expansion-panel-header>
+        <mat-panel-title><span class="entity-accordion__title"><mat-icon>foundation</mat-icon><span>Estruturas<small>Construções agrupadas nesta área</small></span></span><span class="entity-accordion__count">{{ structures?.length ?? 0 }}</span></mat-panel-title>
+      </mat-expansion-panel-header>
+      <div class="base-entity-list">
+        @for (structure of structures ?? []; track trackStructure($index, structure)) {
+          <app-structure [structure]="structure" />
+        } @empty { <div class="base-panel__empty"><mat-icon>foundation</mat-icon><span>Nenhuma estrutura nesta base.</span></div> }
+      </div>
     </mat-expansion-panel>
   </div>
 } @else {
-  <p class="base-panel__empty">Base não encontrada.</p>
+  <div class="base-panel__empty"><mat-icon>domain_disabled</mat-icon><span>Base não encontrada.</span></div>
 }

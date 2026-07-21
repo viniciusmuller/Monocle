@@ -1,54 +1,37 @@
-<mat-expansion-panel>
+<mat-expansion-panel class="inventory-item">
   <mat-expansion-panel-header>
     <mat-panel-title>
-      <div class="dot {{getCssClassFromItemRarity(item.rarity)}}"></div> {{item.name}}
+      <span class="rarity-dot {{ getCssClassFromItemRarity(item.rarity) }}"></span>
+      <span class="inventory-item__identity"><strong>{{ item.name }}</strong><small>{{ description || ('ID ' + item.id) }}</small></span>
+      @if (item.amount > 1) { <span class="inventory-item__amount">×{{ item.amount }}</span> }
     </mat-panel-title>
-    @if (description) {
-      <mat-panel-description>
-        {{description}}
-      </mat-panel-description>
-    } @else {
-      @if (item.amount > 1) {
-        <mat-panel-description>
-          X{{item.amount}}
-        </mat-panel-description>
-      }
-    }
   </mat-expansion-panel-header>
 
-  <p>Name: {{item.name}}</p>
-  <p>Amount: {{item.amount}}</p>
-  <p>Durability: {{item.durability}}%</p>
-  <p>Id: {{item.id}}</p>
-  @if (item.weaponAttachments) {
-    <p>Ammo: {{item.weaponAttachments.currentAmmo}}</p>
-  }
+  <div class="inventory-item__details">
+    <div class="inventory-item__durability">
+      <span><small>Durabilidade</small><strong>{{ item.durability }}%</strong></span>
+      <i><b [style.width.%]="item.durability"></b></i>
+    </div>
 
-  @if (weaponAttachments && weaponAttachments.length > 0) {
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          Attachments
-        </mat-panel-title>
-        <mat-panel-title>
-          {{weaponAttachments.length}} items
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <app-player-inventory
-        [items]="weaponAttachments"
-        [userCanAdminister]="userCanAdminister"
-        [canAddItems]="false"
-        (onItemDestroy)="destroyItem($event)"
-      ></app-player-inventory>
-    </mat-expansion-panel>
-  }
+    <dl>
+      <div><dt>Quantidade</dt><dd>{{ item.amount }}</dd></div>
+      <div><dt>ID do item</dt><dd>{{ item.id }}</dd></div>
+      @if (item.weaponAttachments) { <div><dt>Munição</dt><dd>{{ item.weaponAttachments.currentAmmo }}</dd></div> }
+    </dl>
 
-  @if (userCanAdminister) {
-    <button
-      mat-raised-button
-      color="warn"
-      (click)="destroyItem(item)"
-    >Remove</button>
-  }
+    @if (weaponAttachments.length > 0) {
+      <section class="inventory-item__attachments">
+        <header><mat-icon>tune</mat-icon><div><strong>Acessórios</strong><span>{{ weaponAttachments.length }} equipados</span></div></header>
+        <app-player-inventory
+          [items]="weaponAttachments"
+          [userCanAdminister]="userCanAdminister"
+          [canAddItems]="false"
+          (onItemDestroy)="destroyItem($event)" />
+      </section>
+    }
+
+    @if (userCanAdminister) {
+      <button class="button button--danger button--small inventory-item__remove" type="button" (click)="destroyItem(item)"><mat-icon>delete_outline</mat-icon>Remover item</button>
+    }
+  </div>
 </mat-expansion-panel>
-

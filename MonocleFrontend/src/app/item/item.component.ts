@@ -1,24 +1,28 @@
-import { Component, EventEmitter, Input, OnInit, Output, forwardRef } from '@angular/core';
-import { ItemRarity, ItemType } from '../types/enums';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
+import { ItemRarity } from '../types/enums';
 import { Item, WeaponAttachmentsModel } from '../types/models';
-import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
+import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
+import { MatIcon } from '@angular/material/icon';
 
 import { PlayerInventoryComponent } from '../player-inventory/player-inventory.component';
-import { MatButton } from '@angular/material/button';
 
 @Component({
     selector: 'app-item',
     templateUrl: './item.component.html',
     styleUrls: ['./item.component.scss'],
-    imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, forwardRef(() => PlayerInventoryComponent), MatButton]
+    imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatIcon, forwardRef(() => PlayerInventoryComponent)],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ItemComponent implements OnInit {
+export class ItemComponent {
   @Input() item!: Item;
   @Input() description?: string;
   @Input() userCanAdminister?: boolean;
   @Output() onDestroy = new EventEmitter<Item>();
 
-  weaponAttachments?: Item[];
+  get weaponAttachments(): Item[] {
+    if (!this.item.weaponAttachments) return [];
+    return this.listAttachments(this.item.weaponAttachments).filter((item): item is Item => Boolean(item));
+  }
 
   getCssClassFromItemRarity(type: ItemRarity): string {
     switch (type) {
@@ -45,15 +49,4 @@ export class ItemComponent implements OnInit {
     ];
   }
 
-  constructor() { }
-  ngOnInit(): void {
-    if (this.item.weaponAttachments) {
-      this.weaponAttachments = [];
-      for (const item of this.listAttachments(this.item.weaponAttachments)) {
-        if (item != undefined) {
-          this.weaponAttachments.push(item);
-        }
-      }
-    }
-  }
 }

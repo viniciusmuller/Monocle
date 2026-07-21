@@ -1,77 +1,116 @@
 @if (player; as selectedPlayer) {
   <div class="player-panel">
-    <section class="player-identity">
-      <span class="player-identity__avatar">{{ selectedPlayer.name.slice(0, 1).toUpperCase() }}</span>
-      <div><span class="section-eyebrow">Jogador</span><h3>{{ selectedPlayer.name }}</h3><small><span class="status-dot"></span>{{ selectedPlayer.ping }} ms · online</small></div>
+    <section class="player-hero">
+      <span class="player-hero__avatar">{{ selectedPlayer.name.slice(0, 1).toUpperCase() }}</span>
+      <div class="player-hero__identity">
+        <span class="section-eyebrow">Jogador online</span>
+        <h3>{{ selectedPlayer.name }}</h3>
+        <span class="player-hero__presence"><i class="status-dot"></i>{{ selectedPlayer.ping }} ms · sessão ativa</span>
+      </div>
+      @if (selectedPlayer.isAdmin) { <span class="badge"><mat-icon>verified_user</mat-icon>Admin</span> }
     </section>
 
-    <section class="player-metrics" aria-label="Resumo do jogador">
-      <article><span>Vida</span><strong>{{ selectedPlayer.health }} HP</strong></article>
-      <article><span>Reputação</span><strong>{{ selectedPlayer.reputation }}</strong></article>
-      <article><span>Rotação</span><strong>{{ round(selectedPlayer.rotation) }}°</strong></article>
+    <section class="player-stat-grid" aria-label="Resumo do jogador">
+      <article><mat-icon>favorite</mat-icon><span>Vida</span><strong>{{ selectedPlayer.health }} HP</strong></article>
+      <article><mat-icon>military_tech</mat-icon><span>Reputação</span><strong>{{ selectedPlayer.reputation }}</strong></article>
+      <article><mat-icon>explore</mat-icon><span>Direção</span><strong>{{ round(selectedPlayer.rotation) }}°</strong></article>
     </section>
 
-    <dl class="player-properties">
-      <div><dt>Posição</dt><dd>{{ round(selectedPlayer.position.x) }}, {{ round(selectedPlayer.position.y) }}, {{ round(selectedPlayer.position.z) }}</dd></div>
-      <div><dt>Grupo</dt><dd>{{ selectedPlayer.groupId || 'Sem grupo' }}</dd></div>
-      <div><dt>Inventário</dt><dd>{{ selectedPlayer.items.length }} itens</dd></div>
-    </dl>
+    <section class="player-context">
+      <header><div><span class="section-eyebrow">Contexto</span><h4>Localização e sessão</h4></div><mat-icon>my_location</mat-icon></header>
+      <dl>
+        <div><dt>Posição</dt><dd>{{ round(selectedPlayer.position.x) }}, {{ round(selectedPlayer.position.y) }}, {{ round(selectedPlayer.position.z) }}</dd></div>
+        <div><dt>Grupo</dt><dd>{{ selectedPlayer.groupId || 'Sem grupo' }}</dd></div>
+        <div><dt>Inventário</dt><dd>{{ selectedPlayer.items.length }} {{ selectedPlayer.items.length === 1 ? 'item' : 'itens' }}</dd></div>
+      </dl>
+    </section>
 
     @if (userCanAdminister || userCanModerate) {
       <section class="player-actions">
-        <header><span class="section-eyebrow">Ações rápidas</span><span>As ações são registradas na auditoria.</span></header>
-        @if (userCanModerate) {
-          <div class="player-actions__grid">
-            <button class="button button--secondary" type="button" (click)="emitWatchPlayer()"><mat-icon>screenshot</mat-icon>Capturar tela</button>
-            <button class="button button--danger" type="button" (click)="emitKickRequested()"><mat-icon>logout</mat-icon>Expulsar</button>
-            <button class="button button--danger" type="button" (click)="emitBanRequested()"><mat-icon>block</mat-icon>Banir</button>
+        <header class="player-section-header">
+          <div><span class="section-eyebrow">Ações rápidas</span><h4>Gerenciar jogador</h4></div>
+          <span>Registrado na auditoria</span>
+        </header>
+
+        <div class="player-actions__grid">
+          @if (userCanModerate) {
+            <button class="entity-action" type="button" (click)="emitWatchPlayer()"><mat-icon>screenshot</mat-icon><span>Capturar tela<small>Verificar sessão</small></span></button>
+          }
+          @if (userCanAdminister) {
+            <button class="entity-action" type="button" (click)="openTeleportDialog()"><mat-icon>location_on</mat-icon><span>Teleportar<small>Mover jogador</small></span></button>
+            <button class="entity-action" type="button" (click)="openGiftItemsDialog()"><mat-icon>redeem</mat-icon><span>Dar item<small>Abrir catálogo</small></span></button>
+            <button class="entity-action" type="button" (click)="healPlayerFull()"><mat-icon>health_and_safety</mat-icon><span>Curar<small>Restaurar status</small></span></button>
+            <button class="entity-action" type="button" (click)="openSpawnVehicleDialog()"><mat-icon>directions_car</mat-icon><span>Criar veículo<small>Spawn próximo</small></span></button>
+            <button class="entity-action" type="button" (click)="maximizeSkills()"><mat-icon>trending_up</mat-icon><span>Maximizar skills<small>Aplicar níveis</small></span></button>
+          }
+        </div>
+
+        <div class="player-risk-actions" aria-label="Ações de moderação">
+          <span>Ações de risco</span>
+          <div>
+            @if (userCanModerate) {
+              <button class="button button--danger button--small" type="button" (click)="emitKickRequested()"><mat-icon>logout</mat-icon>Expulsar</button>
+              <button class="button button--danger button--small" type="button" (click)="emitBanRequested()"><mat-icon>block</mat-icon>Banir</button>
+            }
+            @if (userCanAdminister) {
+              <button class="button button--danger button--small" type="button" (click)="clearInventory()"><mat-icon>delete_sweep</mat-icon>Limpar itens</button>
+            }
           </div>
-        }
-        @if (userCanAdminister) {
-          <div class="player-actions__grid">
-            <button class="button button--secondary" type="button" (click)="openTeleportDialog()"><mat-icon>location_on</mat-icon>Teleportar</button>
-            <button class="button button--secondary" type="button" (click)="openGiftItemsDialog()"><mat-icon>card_giftcard</mat-icon>Dar item</button>
-            <button class="button button--secondary" type="button" (click)="openSpawnVehicleDialog()"><mat-icon>directions_car</mat-icon>Criar veículo</button>
-            <button class="button button--secondary" type="button" (click)="healPlayerFull()"><mat-icon>favorite</mat-icon>Curar</button>
-            <button class="button button--secondary" type="button" (click)="maximizeSkills()"><mat-icon>trending_up</mat-icon>Maximizar skills</button>
-            <button class="button button--danger" type="button" (click)="clearInventory()"><mat-icon>delete_sweep</mat-icon>Limpar inventário</button>
-          </div>
-        }
+        </div>
       </section>
     }
 
     @if (userCanModerate || userCanAdminister) {
-      <mat-expansion-panel>
-        <mat-expansion-panel-header><mat-panel-title>Histórico do jogador</mat-panel-title></mat-expansion-panel-header>
-        @if (history) {
+      <mat-expansion-panel class="entity-accordion">
+        <mat-expansion-panel-header>
+          <mat-panel-title><span class="entity-accordion__title"><mat-icon>history</mat-icon><span>Histórico<small>Atividade e notas da equipe</small></span></span><span class="entity-accordion__status" [class.is-loading]="historyStatus === 'loading'">{{ historyStatus === 'loading' ? 'Atualizando' : 'Disponível' }}</span></mat-panel-title>
+        </mat-expansion-panel-header>
+
+        @if (historyStatus === 'loading') {
+          <div class="history-skeleton" aria-label="Carregando histórico">
+            <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+          </div>
+        } @else if (historyStatus === 'ready' && history) {
           <div class="player-history">
-            @if (history.firstSeen) { <div><span>Primeira vez visto</span><strong>{{ history.firstSeen | timeAgo }}</strong></div> }
-            @if (history.lastSeen) { <div><span>Visto por último</span><strong>{{ history.lastSeen | timeAgo }}</strong></div> }
-            <div><span>Tempo total online</span><strong>{{ formatDuration(history.totalSeconds) }}</strong></div>
-            <div><span>Conexões</span><strong>{{ history.connections }}</strong></div>
-            <div><span>Kicks / avisos</span><strong>{{ history.kickCount }} / {{ history.warnCount }}</strong></div>
+            <div class="player-history__stats">
+              <article><span>Tempo online</span><strong>{{ formatDuration(history.totalSeconds) }}</strong></article>
+              <article><span>Conexões</span><strong>{{ history.connections }}</strong></article>
+              <article><span>Kicks</span><strong>{{ history.kickCount }}</strong></article>
+              <article><span>Avisos</span><strong>{{ history.warnCount }}</strong></article>
+            </div>
+
+            <dl class="player-history__dates">
+              @if (history.firstSeen) { <div><dt>Primeiro acesso</dt><dd>{{ history.firstSeen | timeAgo }}</dd></div> }
+              @if (history.lastSeen) { <div><dt>Última atividade</dt><dd>{{ history.lastSeen | timeAgo }}</dd></div> }
+            </dl>
+
             @if (history.recentConnections.length) {
-              <div class="player-history__wide"><span>Últimas conexões</span><strong>@for (connection of history.recentConnections; track connection) { {{ connection | timeAgo }}{{ $last ? '' : ' · ' }} }</strong></div>
+              <div class="player-history__connections"><span>Conexões recentes</span><div>@for (connection of history.recentConnections; track connection) { <small>{{ connection | timeAgo }}</small> }</div></div>
             }
-            <label class="player-note player-history__wide"><span>Notas da equipe</span><textarea [(ngModel)]="noteDraft" rows="3" [disabled]="!userCanModerate" placeholder="Registre contexto útil para a equipe"></textarea></label>
-            @if (userCanModerate) { <button class="button button--primary button--small" type="button" (click)="saveNote()"><mat-icon>save</mat-icon>Salvar nota</button> }
+
+            <label class="player-note"><span>Notas da equipe</span><textarea [(ngModel)]="noteDraft" rows="3" [disabled]="!userCanModerate" (keydown.control.enter)="saveNote()" placeholder="Registre contexto útil para a equipe"></textarea><small>Use Ctrl + Enter para salvar.</small></label>
+            @if (userCanModerate) { <button class="button button--primary button--small player-note__save" type="button" (click)="saveNote()"><mat-icon>save</mat-icon>Salvar nota</button> }
           </div>
         } @else {
-          <div class="player-panel__empty">Sem histórico disponível para este jogador.</div>
+          <div class="entity-accordion__empty"><mat-icon>history_toggle_off</mat-icon><strong>Nenhum histórico registrado</strong><span>As próximas conexões aparecerão aqui.</span></div>
         }
       </mat-expansion-panel>
     }
 
-    <mat-expansion-panel>
-      <mat-expansion-panel-header><mat-panel-title>Inventário</mat-panel-title><mat-panel-title>{{ selectedPlayer.items.length }} itens</mat-panel-title></mat-expansion-panel-header>
+    <mat-expansion-panel class="entity-accordion">
+      <mat-expansion-panel-header>
+        <mat-panel-title><span class="entity-accordion__title"><mat-icon>inventory_2</mat-icon><span>Inventário<small>Itens carregados pelo jogador</small></span></span><span class="entity-accordion__count">{{ selectedPlayer.items.length }}</span></mat-panel-title>
+      </mat-expansion-panel-header>
       <app-player-inventory [items]="selectedPlayer.items" [userCanAdminister]="userCanAdminister" [canAddItems]="true" (onItemDestroy)="emitItemDestroyRequested($event)" (onAddItem)="openGiftItemsDialog()" />
     </mat-expansion-panel>
 
-    <mat-expansion-panel>
-      <mat-expansion-panel-header><mat-panel-title>Equipamento</mat-panel-title><mat-panel-title>{{ getTotalEquippedItems(selectedPlayer) }} itens</mat-panel-title></mat-expansion-panel-header>
+    <mat-expansion-panel class="entity-accordion">
+      <mat-expansion-panel-header>
+        <mat-panel-title><span class="entity-accordion__title"><mat-icon>checkroom</mat-icon><span>Equipamento<small>Slots atualmente equipados</small></span></span><span class="entity-accordion__count">{{ getTotalEquippedItems(selectedPlayer) }}</span></mat-panel-title>
+      </mat-expansion-panel-header>
       <app-player-equipment [equipment]="selectedPlayer.equipment" />
     </mat-expansion-panel>
   </div>
 } @else {
-  <div class="player-panel__empty">Nenhum jogador selecionado.</div>
+  <div class="player-panel__empty"><mat-icon>person_off</mat-icon><span>Nenhum jogador selecionado.</span></div>
 }

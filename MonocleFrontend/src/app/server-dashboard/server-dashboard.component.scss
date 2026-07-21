@@ -22,9 +22,9 @@
 .overview-strip strong { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .overview-strip em { color: var(--text-tertiary); font-size: 9px; font-style: normal; }
 .overview-strip__critical em { color: var(--status-critical); }
-.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: stretch; gap: 14px; }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(350px, 25vw, 390px); align-items: start; gap: 14px; }
 .dashboard-grid__main { min-width: 0; display: grid; gap: 14px; }
-.dashboard-grid__inspector { min-width: 0; overflow: hidden; background: var(--surface-panel); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.dashboard-grid__inspector { position: sticky; top: 84px; min-width: 0; height: calc(100vh - 108px); min-height: 620px; overflow: hidden; background: var(--surface-panel); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
 .login-page { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(420px, .8fr); background: radial-gradient(circle at 15% 25%, rgba(98, 79, 190, .11), transparent 34%), var(--surface-canvas); }
 .login-page__story { padding: clamp(40px, 7vw, 100px); display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--border-subtle); }
 .login-page__mark { width: 42px; height: 42px; display: grid; place-items: center; color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent-primary) 36%, transparent); border-radius: 12px; }
@@ -42,7 +42,7 @@
 @media (max-width: 1180px) {
   .overview-strip { grid-template-columns: repeat(2, 1fr); }
   .dashboard-grid { grid-template-columns: 1fr; }
-  .dashboard-grid__inspector { min-height: 520px; }
+  .dashboard-grid__inspector { position: static; height: min(760px, calc(100vh - 96px)); min-height: 520px; }
 }
 @media (max-width: 840px) { .dashboard-page { padding: 18px; } }
 @media (max-width: 720px) {

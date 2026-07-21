@@ -1,3 +1,5 @@
-.add-item {
-    margin-top: 15px;
-}
+:host { display: grid; gap: 8px; }
+.inventory-list { display: grid; gap: 6px; }
+.add-item { width: 100%; margin-top: 2px; }
+.inventory-empty { min-height: 88px; display: grid; place-items: center; align-content: center; gap: 5px; color: var(--text-tertiary); font-size: 9px; }
+.inventory-empty mat-icon { width: 22px; height: 22px; font-size: 22px; }

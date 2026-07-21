@@ -1,33 +1,33 @@
-.dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 10px;
-}
-
-// Colors taken from https://unturned.fandom.com/wiki/Rarity
-
-.common {
-    background-color: #fff;
-    border: 1px solid rgb(170, 170, 170)
-}
-
-.uncommon {
-    background-color: #1f871f;
-}
-
-.rare {
-    background-color: #4b64fa;
-}
-
-.epic {
-    background-color: #964bfa;
-}
-
-.legendary {
-    background-color: #c832fa;
-}
-
-.mythical {
-    background-color: #fa3219;
-}
+.inventory-item { margin: 0 !important; background: var(--surface-panel) !important; }
+mat-expansion-panel-header { min-height: 48px !important; padding: 0 10px !important; }
+mat-panel-title { min-width: 0; margin-right: 0 !important; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.rarity-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 10%, transparent); }
+.inventory-item__identity { min-width: 0; display: grid; gap: 2px; }
+.inventory-item__identity strong { overflow: hidden; color: var(--text-primary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.inventory-item__identity small { color: var(--text-tertiary); font-size: 9px; font-weight: 450; }
+.inventory-item__amount { padding: 3px 6px; color: var(--text-secondary); background: var(--surface-muted); border: 1px solid var(--border-subtle); border-radius: 999px; font-size: 9px; }
+:host ::ng-deep .inventory-item .mat-expansion-panel-body { padding: 0 10px 10px !important; }
+.inventory-item__details { display: grid; gap: 10px; }
+.inventory-item__durability { display: grid; gap: 6px; }
+.inventory-item__durability > span { display: flex; justify-content: space-between; color: var(--text-tertiary); font-size: 9px; }
+.inventory-item__durability strong { color: var(--text-secondary); }
+.inventory-item__durability > i { height: 4px; overflow: hidden; background: var(--surface-muted); border-radius: 999px; }
+.inventory-item__durability b { height: 100%; display: block; background: var(--status-success); border-radius: inherit; }
+.inventory-item__details dl { margin: 0; padding: 3px 9px; background: var(--surface-muted); border: 1px solid var(--border-subtle); border-radius: 8px; }
+.inventory-item__details dl div { min-height: 30px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); }
+.inventory-item__details dl div:last-child { border-bottom: 0; }
+.inventory-item__details dt { color: var(--text-tertiary); font-size: 9px; }
+.inventory-item__details dd { margin: 0; color: var(--text-secondary); font-family: var(--font-mono); font-size: 9px; }
+.inventory-item__attachments { display: grid; gap: 8px; }
+.inventory-item__attachments > header { display: flex; align-items: center; gap: 8px; }
+.inventory-item__attachments > header mat-icon { width: 17px; height: 17px; color: var(--text-tertiary); font-size: 17px; }
+.inventory-item__attachments > header div { display: grid; gap: 2px; }
+.inventory-item__attachments > header strong { font-size: 10px; }
+.inventory-item__attachments > header span { color: var(--text-tertiary); font-size: 9px; }
+.inventory-item__remove { justify-self: end; }
+.common { color: #d4d7dc; background: #d4d7dc; }
+.uncommon { color: #42b36b; background: #42b36b; }
+.rare { color: #5f84ff; background: #5f84ff; }
+.epic { color: #9a6df5; background: #9a6df5; }
+.legendary { color: #d25cf2; background: #d25cf2; }
+.mythical { color: #ef6652; background: #ef6652; }

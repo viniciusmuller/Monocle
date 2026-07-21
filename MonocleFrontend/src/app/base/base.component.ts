@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Barricade, Base, Item, Structure } from '../types/models';
 
-import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
+import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
+import { MatIcon } from '@angular/material/icon';
 import { BarricadeComponent } from '../barricade/barricade.component';
 import { StructureComponent } from '../structure/structure.component';
 
@@ -9,9 +10,10 @@ import { StructureComponent } from '../structure/structure.component';
     selector: 'app-base',
     templateUrl: './base.component.html',
     styleUrls: ['./base.component.scss'],
-    imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, BarricadeComponent, StructureComponent]
+    imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatIcon, BarricadeComponent, StructureComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BaseComponent implements OnInit {
+export class BaseComponent {
   @Input() base?: Base;
   @Input() userCanAdminister?: boolean;
   @Input() structures?: Structure[];
@@ -34,6 +36,4 @@ export class BaseComponent implements OnInit {
     return Math.round(number)
   }
 
-  constructor() { }
-  ngOnInit(): void { }
 }

@@ -1,12 +1,13 @@
 @if (items.length > 0) {
-  <mat-accordion>
+  <mat-accordion class="inventory-list" multi>
     @for (item of items; track trackItem($index, item)) {
-      <app-item [item]="item" [userCanAdminister]="userCanAdminister" (onDestroy)="emitItemDestroy($event)"></app-item>
-    }
-    <!-- TODO: Separate responsibilities and let caller handle adding items -->
-    @if (userCanAdminister && canAddItems) {
-      <button class="add-item" mat-raised-button color="primary"
-      (click)="onAddItem.emit()">Add item</button>
+      <app-item [item]="item" [userCanAdminister]="userCanAdminister" (onDestroy)="emitItemDestroy($event)" />
     }
   </mat-accordion>
+} @else {
+  <div class="inventory-empty"><mat-icon>inventory_2</mat-icon><span>Nenhum item encontrado.</span></div>
+}
+
+@if (userCanAdminister && canAddItems) {
+  <button class="button button--secondary button--small add-item" type="button" (click)="onAddItem.emit()"><mat-icon>add</mat-icon>Adicionar item</button>
 }

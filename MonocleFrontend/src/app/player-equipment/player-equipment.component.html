@@ -1,29 +1,15 @@
-<mat-accordion>
-  @if (equipment.hat) {
-    <app-item [description]="'Hat'" [item]="equipment.hat"></app-item>
-  }
-  @if (equipment.vest) {
-    <app-item [description]="'Vest'" [item]="equipment.vest"></app-item>
-  }
-  @if (equipment.backpack) {
-    <app-item [description]="'Backpack'" [item]="equipment.backpack"></app-item>
-  }
-  @if (equipment.pants) {
-    <app-item [description]="'Pants'" [item]="equipment.pants"></app-item>
-  }
-  @if (equipment.shirt) {
-    <app-item [description]="'Shirt'" [item]="equipment.shirt"></app-item>
-  }
-  @if (equipment.mask) {
-    <app-item [description]="'Mask'" [item]="equipment.mask"></app-item>
-  }
-  @if (equipment.glasses) {
-    <app-item [description]="'Glasses'" [item]="equipment.glasses"></app-item>
-  }
-  @if (equipment.primary) {
-    <app-item [description]="'Primary'" [item]="equipment.primary"></app-item>
-  }
-  @if (equipment.secondary) {
-    <app-item [description]="'Secondary'" [item]="equipment.secondary"></app-item>
-  }
-</mat-accordion>
+@if (hasEquipment()) {
+  <mat-accordion class="equipment-list" multi>
+    @if (equipment.hat) { <app-item description="Chapéu" [item]="equipment.hat" /> }
+    @if (equipment.vest) { <app-item description="Colete" [item]="equipment.vest" /> }
+    @if (equipment.backpack) { <app-item description="Mochila" [item]="equipment.backpack" /> }
+    @if (equipment.pants) { <app-item description="Calça" [item]="equipment.pants" /> }
+    @if (equipment.shirt) { <app-item description="Camisa" [item]="equipment.shirt" /> }
+    @if (equipment.mask) { <app-item description="Máscara" [item]="equipment.mask" /> }
+    @if (equipment.glasses) { <app-item description="Óculos" [item]="equipment.glasses" /> }
+    @if (equipment.primary) { <app-item description="Arma primária" [item]="equipment.primary" /> }
+    @if (equipment.secondary) { <app-item description="Arma secundária" [item]="equipment.secondary" /> }
+  </mat-accordion>
+} @else {
+  <div class="equipment-empty"><mat-icon>checkroom</mat-icon><span>Nenhum equipamento ativo.</span></div>
+}

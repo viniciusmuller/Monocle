@@ -28,29 +28,42 @@
         }
       </div>
     } @else if (vehicle(); as selectedVehicle) {
-      <div class="entity-heading">
-        <span class="entity-heading__icon entity-heading__icon--vehicle"><mat-icon>{{ vehicleIcon(selectedVehicle) }}</mat-icon></span>
-        <div><span class="entity-heading__type">Veículo</span><h3>{{ selectedVehicle.name }}</h3><small>#{{ selectedVehicle.instanceId.slice(0, 8) }}</small></div>
+      <div class="entity-detail">
+        <section class="entity-hero">
+          <span class="entity-hero__icon entity-hero__icon--vehicle"><mat-icon>{{ vehicleIcon(selectedVehicle) }}</mat-icon></span>
+          <div class="entity-hero__identity">
+            <span class="section-eyebrow">Veículo rastreado</span>
+            <h3>{{ selectedVehicle.name }}</h3>
+            <small>#{{ selectedVehicle.instanceId.slice(0, 8) }}</small>
+          </div>
+          <span class="badge" [class.badge--warning]="selectedVehicle.isLocked">
+            <mat-icon>{{ selectedVehicle.isLocked ? 'lock' : 'lock_open' }}</mat-icon>
+            {{ selectedVehicle.isLocked ? 'Trancado' : 'Livre' }}
+          </span>
+        </section>
+
+        <section class="entity-stat-grid" aria-label="Condição do veículo">
+          <article><mat-icon>shield</mat-icon><span>Integridade</span><strong>{{ selectedVehicle.health | number:'1.0-0' }}</strong></article>
+          <article><mat-icon>local_gas_station</mat-icon><span>Combustível</span><strong>{{ selectedVehicle.fuel | number:'1.0-0' }}</strong></article>
+          <article><mat-icon>battery_full</mat-icon><span>Bateria</span><strong>{{ selectedVehicle.battery | number:'1.0-0' }}</strong></article>
+        </section>
+
+        <section class="entity-section">
+          <header class="entity-section__header"><div><span class="section-eyebrow">Identificação</span><h4>Dados do veículo</h4></div><mat-icon>info</mat-icon></header>
+          <dl class="entity-data-list">
+            <div><dt>Proprietário</dt><dd title="{{ selectedVehicle.ownerId || 'Nenhum' }}">{{ selectedVehicle.ownerId || 'Sem proprietário' }}</dd></div>
+            <div><dt>Posição</dt><dd>{{ selectedVehicle.position.x | number:'1.0-0' }}, {{ selectedVehicle.position.y | number:'1.0-0' }}, {{ selectedVehicle.position.z | number:'1.0-0' }}</dd></div>
+            <div><dt>ID da instância</dt><dd title="{{ selectedVehicle.instanceId }}">{{ selectedVehicle.instanceId }}</dd></div>
+          </dl>
+        </section>
+
+        @if (canAdminister()) {
+          <section class="entity-danger">
+            <div><span class="entity-danger__icon"><mat-icon>delete_forever</mat-icon></span><div><strong>Destruir veículo</strong><span>Remove esta entidade permanentemente do servidor.</span></div></div>
+            <button class="button button--danger button--small" type="button" (click)="vehicleDestroyRequested.emit(selectedVehicle)">Destruir</button>
+          </section>
+        }
       </div>
-
-      <div class="metric-list">
-        <div class="metric"><div><span>Integridade</span><strong>{{ selectedVehicle.health | number:'1.0-0' }}</strong></div></div>
-        <div class="metric"><div><span>Combustível</span><strong>{{ selectedVehicle.fuel | number:'1.0-0' }}</strong></div></div>
-        <div class="metric"><div><span>Bateria</span><strong>{{ selectedVehicle.battery | number:'1.0-0' }}</strong></div></div>
-      </div>
-
-      <dl class="property-list">
-        <div><dt>Estado</dt><dd><span class="badge" [class.badge--warning]="selectedVehicle.isLocked">{{ selectedVehicle.isLocked ? 'Trancado' : 'Destrancado' }}</span></dd></div>
-        <div><dt>Proprietário</dt><dd>{{ selectedVehicle.ownerId || 'Nenhum' }}</dd></div>
-        <div><dt>Posição</dt><dd>{{ selectedVehicle.position.x | number:'1.0-0' }}, {{ selectedVehicle.position.z | number:'1.0-0' }}</dd></div>
-      </dl>
-
-      @if (canAdminister()) {
-        <div class="danger-zone">
-          <div><strong>Ação destrutiva</strong><span>Remove permanentemente este veículo.</span></div>
-          <button class="button button--danger button--small" type="button" (click)="vehicleDestroyRequested.emit(selectedVehicle)">Destruir</button>
-        </div>
-      }
     } @else if (player(); as selectedPlayer) {
       @defer (when player()) {
         <app-player

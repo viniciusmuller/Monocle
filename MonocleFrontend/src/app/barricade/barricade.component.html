@@ -1,35 +1,30 @@
-@if (barricade) {
-  <mat-expansion-panel>
+@if (barricade; as selectedBarricade) {
+  <mat-expansion-panel class="entity-item">
     <mat-expansion-panel-header>
       <mat-panel-title>
-        {{barricade.name}}
+        <span class="entity-item__icon"><mat-icon>fence</mat-icon></span>
+        <span class="entity-item__identity"><strong>{{ selectedBarricade.name }}</strong><small>#{{ selectedBarricade.id }} · {{ selectedBarricade.health }} HP</small></span>
+        @if (selectedBarricade.items?.length) { <span class="entity-item__count">{{ selectedBarricade.items?.length }} itens</span> }
       </mat-panel-title>
     </mat-expansion-panel-header>
-    <p>HP: {{barricade.health}}</p>
-    <p>ID: {{barricade.id}}</p>
-    <p>Position: ({{round(barricade.position.x)}}, {{round(barricade.position.y)}}, {{round(barricade.position.z)}})</p>
-    @if (barricade.items) {
-      <div>
-        <mat-expansion-panel>
-          <mat-expansion-panel-header>
-            <mat-panel-title>
-              Items
-            </mat-panel-title>
-            <mat-panel-title>
-              {{barricade.items.length}} items
-            </mat-panel-title>
-          </mat-expansion-panel-header>
-          <app-player-inventory
-            [items]="barricade.items"
-            [userCanAdminister]="userCanAdminister"
-            [canAddItems]="true"
-            (onItemDestroy)="emitDestroyItem($event)"
-          ></app-player-inventory>
-        </mat-expansion-panel>
-      </div>
-    }
-  </mat-expansion-panel>
-} @else {
-  <p>Barricade is not defined</p>
-}
 
+    <div class="entity-item__details">
+      <dl>
+        <div><dt>Integridade</dt><dd>{{ selectedBarricade.health }} HP</dd></div>
+        <div><dt>Posição</dt><dd>{{ round(selectedBarricade.position.x) }}, {{ round(selectedBarricade.position.y) }}, {{ round(selectedBarricade.position.z) }}</dd></div>
+        <div><dt>Instância</dt><dd title="{{ selectedBarricade.instanceId }}">{{ selectedBarricade.instanceId }}</dd></div>
+      </dl>
+
+      @if (selectedBarricade.items?.length) {
+        <section class="entity-item__inventory">
+          <header><mat-icon>inventory_2</mat-icon><div><strong>Armazenamento</strong><span>{{ selectedBarricade.items?.length }} itens encontrados</span></div></header>
+          <app-player-inventory
+            [items]="selectedBarricade.items ?? []"
+            [userCanAdminister]="userCanAdminister"
+            [canAddItems]="false"
+            (onItemDestroy)="emitDestroyItem($event)" />
+        </section>
+      }
+    </div>
+  </mat-expansion-panel>
+}

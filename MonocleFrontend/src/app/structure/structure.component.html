@@ -1,15 +1,15 @@
-@if (structure) {
-  <mat-expansion-panel>
+@if (structure; as selectedStructure) {
+  <mat-expansion-panel class="entity-item">
     <mat-expansion-panel-header>
       <mat-panel-title>
-        {{structure.name}}
+        <span class="entity-item__icon"><mat-icon>foundation</mat-icon></span>
+        <span class="entity-item__identity"><strong>{{ selectedStructure.name }}</strong><small>#{{ selectedStructure.id }} · {{ selectedStructure.health }} HP</small></span>
       </mat-panel-title>
     </mat-expansion-panel-header>
-    <p>HP: {{structure.health}}</p>
-    <p>ID: {{structure.id}}</p>
-    <p>Position: ({{round(structure.position.x)}}, {{round(structure.position.y)}}, {{round(structure.position.z)}})</p>
+    <dl class="entity-item__details">
+      <div><dt>Integridade</dt><dd>{{ selectedStructure.health }} HP</dd></div>
+      <div><dt>Posição</dt><dd>{{ round(selectedStructure.position.x) }}, {{ round(selectedStructure.position.y) }}, {{ round(selectedStructure.position.z) }}</dd></div>
+      <div><dt>Instância</dt><dd title="{{ selectedStructure.instanceId }}">{{ selectedStructure.instanceId }}</dd></div>
+    </dl>
   </mat-expansion-panel>
-} @else {
-  <p>Barricade is not defined</p>
 }
-
