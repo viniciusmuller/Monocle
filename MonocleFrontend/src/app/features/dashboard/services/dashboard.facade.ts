@@ -25,6 +25,8 @@ import { SuccesfulAuthenticationResponse } from '../../../types/responses';
 import { ActivityEvent, ActivityKind, ActivitySeverity } from '../../incidents/models/activity-event';
 import { BaseClusteringService } from '../../map/services/base-clustering.service';
 
+const CONNECTION_TIMEOUT_MS = 10_000;
+
 @Injectable({ providedIn: 'root' })
 export class DashboardFacade {
   private readonly websocket = inject(WebsocketService);
@@ -33,6 +35,8 @@ export class DashboardFacade {
   private readonly destroyRef = inject(DestroyRef);
   private readonly baseClustering = inject(BaseClusteringService);
   private pollingStarted = false;
+  private pendingLogin?: AuthenticationRequest;
+  private connectionTimeoutId?: number;
 
   readonly loggedIn = signal(false);
   readonly isConnecting = signal(false);
@@ -88,10 +92,15 @@ export class DashboardFacade {
   }
 
   connectAndLogin(request: AuthenticationRequest): void {
+    this.clearConnectionTimeout();
+    this.pendingLogin = request;
     this.isConnecting.set(true);
     this.connectionError.set(null);
-    this.websocket.connect(request.host, request.port, request.ssl);
-    window.setTimeout(() => this.websocket.login(request.username, request.password), 500);
+    this.connectionTimeoutId = window.setTimeout(
+      () => this.failConnection('O servidor não respondeu a tempo. Verifique o host, a porta e a opção SSL.'),
+      CONNECTION_TIMEOUT_MS,
+    );
+    this.websocket.connect(request.host.trim(), request.port, request.ssl);
   }
 
   selectPlayer(id: PlayerId): void {
@@ -166,17 +175,32 @@ export class DashboardFacade {
   }
 
   private bindRealtimeEvents(): void {
+    this.websocket.connectionOpened.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (!this.isConnecting() || !this.pendingLogin) return;
+      this.websocket.login(this.pendingLogin.username, this.pendingLogin.password);
+    });
+    this.websocket.connectionFailed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.failConnection('Não foi possível conectar ao servidor. Verifique o host, a porta e a opção SSL.');
+    });
+    this.websocket.connectionClosed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.failConnection('A conexão foi encerrada antes do login. Verifique o endereço do servidor.');
+    });
     this.websocket.onLoginSuccessful.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(auth => {
+      this.completeConnectionAttempt();
       this.loggedIn.set(true);
       this.isConnecting.set(false);
       this.authentication.set(auth);
       this.startPolling();
     });
     this.websocket.unauthorized.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(error => {
+      this.completeConnectionAttempt();
       this.isConnecting.set(false);
       this.connectionError.set(error.message || 'Credenciais sem permissão para esta operação.');
     });
     this.websocket.internalServerError.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(error => {
+      if (this.isConnecting()) {
+        this.failConnection('O servidor encontrou um erro durante o login. Tente novamente.');
+      }
       this.isConnecting.set(false);
       this.snackBar.open('O servidor não conseguiu concluir a solicitação.', 'Fechar', {
         horizontalPosition: 'right',
@@ -270,6 +294,25 @@ export class DashboardFacade {
       this.websocket.getServerDetails();
     });
     this.websocket.getGameMap();
+  }
+
+  private failConnection(message: string): void {
+    if (!this.isConnecting()) return;
+    this.completeConnectionAttempt();
+    this.isConnecting.set(false);
+    this.connectionError.set(message);
+    this.websocket.disconnect();
+  }
+
+  private completeConnectionAttempt(): void {
+    this.clearConnectionTimeout();
+    this.pendingLogin = undefined;
+  }
+
+  private clearConnectionTimeout(): void {
+    if (this.connectionTimeoutId === undefined) return;
+    window.clearTimeout(this.connectionTimeoutId);
+    this.connectionTimeoutId = undefined;
   }
 
   private refreshBases(): void {

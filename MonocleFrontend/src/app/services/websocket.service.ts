@@ -1,7 +1,4 @@
-import { Observable, Observer } from 'rxjs';
-import { AnonymousSubject } from 'rxjs/internal/Subject';
 import { Subject } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { ServerMessage, ServerMessageType } from 'src/app/types/server';
 import { Barricade, Item, ItemAssetInfo, Player, PlayerDeath, PlayerId, PlayerJoinOrLeave, PlayerMessage, ServerInfo, Structure, Vehicle, VehicleAssetInfo } from 'src/app/types/models';
@@ -15,8 +12,11 @@ export interface ServerResponse {
 
 @Injectable()
 export class WebsocketService {
-  private subject: AnonymousSubject<MessageEvent> | null = null;
-  private connection: Subject<any> | null = null;
+  private socket: WebSocket | null = null;
+
+  public connectionOpened: Subject<void> = new Subject();
+  public connectionFailed: Subject<void> = new Subject();
+  public connectionClosed: Subject<void> = new Subject();
 
   // Responses
   public onLoginSuccessful: Subject<SuccesfulAuthenticationResponse> = new Subject();
@@ -47,11 +47,41 @@ export class WebsocketService {
   public userNotFound: Subject<UserNotFoundError> = new Subject();
   public unauthorized: Subject<UnauthorizedError> = new Subject();
 
-  public connect(host: string, port: number, ssl: boolean) {
-    let protocol = ssl ? "wss" : "ws";
-    this.subject = this.create(`${protocol}://${host}:${port}`);
-    this.connection = <Subject<any>>this.subject.pipe(map(this.deserialize));
-    this.connection.subscribe(this.handleServerMessage.bind(this));
+  public connect(host: string, port: number, ssl: boolean): void {
+    this.disconnect();
+
+    const protocol = ssl ? 'wss' : 'ws';
+    let socket: WebSocket;
+
+    try {
+      socket = new WebSocket(`${protocol}://${host}:${port}`);
+    } catch {
+      this.connectionFailed.next();
+      return;
+    }
+
+    this.socket = socket;
+    socket.onopen = () => {
+      if (this.socket === socket) this.connectionOpened.next();
+    };
+    socket.onmessage = event => {
+      if (this.socket === socket) this.handleServerMessage(this.deserialize(event));
+    };
+    socket.onerror = () => {
+      if (this.socket === socket) this.connectionFailed.next();
+    };
+    socket.onclose = () => {
+      if (this.socket !== socket) return;
+      this.socket = null;
+      this.connectionClosed.next();
+    };
+  }
+
+  public disconnect(): void {
+    const socket = this.socket;
+    this.socket = null;
+
+    if (socket && socket.readyState < WebSocket.CLOSING) socket.close();
   }
 
   deserialize(response: MessageEvent): any {
@@ -248,35 +278,16 @@ export class WebsocketService {
   }
 
   private sendRequestType<T>(type: RequestType, data: T) {
-    if (this.connection) {
-      this.connection.next({ type, data });
-    }
+    this.send({ type, data });
   }
 
   public login(username: string, password: string) {
-    if (this.connection) {
-      this.connection.next({ username, password, type: RequestType.Authenticate });
-    }
+    this.send({ username, password, type: RequestType.Authenticate });
   }
 
-  // TODO: Big refactor in websocket service
-  private create(url: string): AnonymousSubject<MessageEvent> {
-    let ws = new WebSocket(url);
-    let observable = new Observable((obs: Observer<MessageEvent>) => {
-      ws.onmessage = obs.next.bind(obs);
-      ws.onerror = obs.error.bind(obs);
-      ws.onclose = obs.complete.bind(obs);
-      return ws.close.bind(ws);
-    });
-    let observer = {
-      error: () => { },
-      complete: () => { },
-      next: (data: Object) => {
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify(data));
-        }
-      }
-    };
-    return new AnonymousSubject<MessageEvent>(observer, observable);
+  private send(data: object): void {
+    if (this.socket?.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify(data));
+    }
   }
 }
